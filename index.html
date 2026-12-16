@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina Spark Dashboard — Mohd Faiz Bin Rohani</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e2e8f0;
+    }
+    .smooth-transition {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .print-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-rose-100 selection:text-rose-900">
+  <!-- Main App Wrapper -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Executive Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <!-- Left: Brand & Candidate Identity -->
+          <div class="flex items-start sm:items-center gap-4">
+            <!-- Custom Lumina Brush Ring SVG -->
+            <div class="w-12 h-12 rounded-2xl bg-slate-900 flex items-center justify-center shrink-0 shadow-md">
+              <svg viewBox="0 0 100 100" class="w-9 h-9">
+                <defs>
+                  <linearGradient id="luminaRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F59E0B" />
+                    <stop offset="35%" stop-color="#E11D48" />
+                    <stop offset="70%" stop-color="#2563EB" />
+                    <stop offset="100%" stop-color="#10B981" />
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="36" fill="none" stroke="url(#luminaRing)" stroke-width="11" stroke-dasharray="195 35" stroke-linecap="round" />
+                <circle cx="50" cy="50" r="14" fill="#ffffff" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                  Mohd Faiz Bin Rohani
+                </h1>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200" data-i18n="badgeTitle">
+                  Lumina Spark Portrait
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="subtitle">
+                Difasilitasi oleh Simon Kay (Kay Coaching &amp; Consulting) &bull; Tarikh: 09 Nov 2026
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Archetype Summary Badges + Language Toggle + Print -->
+          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+            <!-- 4 Archetype Quick Pills -->
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200/80">
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm" title="Red / Merah">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span> 95%
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm" title="Blue / Biru">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span> 87%
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white/95" title="Green / Hijau">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span> 38%
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950" title="Yellow / Kuning">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900"></span> 37%
+              </span>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 no-print">
+              <!-- Bilingual Switcher -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Language Switcher">
+                <button id="btn-ms" onclick="setLanguage('ms')" class="px-3 py-1.5 rounded-lg text-xs font-bold smooth-transition bg-slate-900 text-white shadow-sm">
+                  Bahasa Melayu
+                </button>
+                <button id="btn-en" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-lg text-xs font-bold smooth-transition text-slate-600 hover:text-slate-900">
+                  English
+                </button>
+              </div>
+
+              <!-- Print Button -->
+              <button onclick="window.print()" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 smooth-transition" title="Print / Export PDF">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex overflow-x-auto gap-2 mt-4 pt-3 border-t border-slate-100 no-print" aria-label="Dashboard Sections">
+          <button onclick="switchTab('overview')" id="tab-overview" class="tab-active flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap smooth-transition">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span data-i18n="tabOverview">Ringkasan &amp; Mandala</span>
+          </button>
+          <button onclick="switchTab('personas')" id="tab-personas" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap smooth-transition">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span data-i18n="tabPersonas">Tiga Persona</span>
+          </button>
+          <button onclick="switchTab('qualities')" id="tab-qualities" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap smooth-transition">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+            <span data-i18n="tabQualities">24 Kualiti Terperinci</span>
+          </button>
+          <button onclick="switchTab('teamwork')" id="tab-teamwork" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap smooth-transition">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span data-i18n="tabTeamwork">Komunikasi &amp; Kerja Berpasukan</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- ========================================================= -->
+      <!-- TAB 1: RINGKASAN & MANDALA (OVERVIEW & 8 ASPECTS MANDALA) -->
+      <!-- ========================================================= -->
+      <section id="section-overview" class="space-y-6">
+        <!-- Executive Personality Synthesis Banner -->
+        <div class="glass-card rounded-2xl p-6 shadow-sm border-l-4 border-l-rose-600">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2 max-w-4xl">
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span data-i18n="execSynthesisLabel">Sintesis Profil Eksekutif</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900" data-i18n="execHeadline">
+                Pemimpin Berorientasikan Hasil &amp; Disiplin Tinggi dengan Empati Kolaboratif
+              </h2>
+              <p class="text-sm text-slate-600 leading-relaxed" data-i18n="execSummary">
+                Mohd Faiz menggabungkan tenaga <strong>Merah (95%)</strong> yang tegas, logik dan berfokuskan matlamat dengan struktur <strong>Biru (87%)</strong> yang berdisiplin, boleh dipercayai serta teliti. Walaupun skor keseluruhan Hijau (38%) dan Kuning (37%) kelihatan sederhana disebabkan skor rendah pada kualiti fleksibiliti/spontan (1%), beliau mempunyai teras dalaman <em>Kolaboratif (96%)</em> dan <em>Empati (81%)</em> yang sangat kuat—menjadikannya seorang penyatu pasukan yang berprinsip, jujur dan menepati janji.
+              </p>
+            </div>
+            <!-- Archetype Dominance Card -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 shrink-0 min-w-[230px]">
+              <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5" data-i18n="archetypeTitle">
+                4 Arketip Utama (Keseluruhan)
+              </div>
+              <div class="space-y-2.5" id="overall-archetypes-bars"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid: Interactive Spark Mandala + 8 Aspects Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left 7 Cols: Interactive SVG Lumina Spark Mandala -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="mandalaTitle">
+                  Mandala Lumina Spark (8 Aspek Tingkah Laku)
+                </h3>
+                <p class="text-xs text-slate-500" data-i18n="mandalaSubtitle">
+                  Klik atau halakan kursor pada kelopak mandala untuk meneroka skor merentas persona
+                </p>
+              </div>
+              <!-- Persona Toggle for Mandala -->
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+                <button onclick="setMandalaPersona('overall')" id="m-btn-overall" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white smooth-transition" data-i18n="pOverall">
+                  Keseluruhan
+                </button>
+                <button onclick="setMandalaPersona('underlying')" id="m-btn-underlying" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 smooth-transition" data-i18n="pUnderlying">
+                  Tersirat
+                </button>
+                <button onclick="setMandalaPersona('everyday')" id="m-btn-everyday" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 smooth-transition" data-i18n="pEveryday">
+                  Harian
+                </button>
+                <button onclick="setMandalaPersona('overextended')" id="m-btn-overextended" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 smooth-transition" data-i18n="pOverextended">
+                  Terlampau
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive SVG Container -->
+            <div class="relative flex items-center justify-center my-2">
+              <div id="mandala-svg-container" class="w-full max-w-[460px] aspect-square"></div>
+            </div>
+
+            <!-- Dynamic Selected Aspect Inspector Bar -->
+            <div id="mandala-inspector" class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-700" id="inspector-aspect-name">Berpandukan Disiplin (Discipline Driven)</span>
+                <p class="text-xs text-slate-600 mt-0.5" id="inspector-aspect-desc">
+                  Bermatlamat, Terancang, Boleh Dipercayai — Kekuatan paling dominan (92% keseluruhan).
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 text-xs font-bold">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-800" id="inspector-scores">
+                  92%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 5 Cols: 8 Aspects Bar Chart + Top/Bottom 5 Qualities -->
+          <div class="lg:col-span-5 space-y-6">
+            <!-- 8 Aspects Ranked List -->
+            <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900" data-i18n="eightAspectsTitle">
+                  Kedudukan 8 Aspek Utama
+                </h3>
+                <span class="text-xs font-medium text-slate-400" data-i18n="vsPop">vs Populasi Bekerja</span>
+              </div>
+              <div class="space-y-3" id="eight-aspects-list"></div>
+            </div>
+
+            <!-- Top 5 Stars & Bottom 5 Squares -->
+            <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+              <div>
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500"></i>
+                  </span>
+                  <h4 class="text-sm font-bold text-slate-900" data-i18n="top5Title">5 Kualiti Tertinggi (Bintang)</h4>
+                </div>
+                <div class="flex flex-wrap gap-1.5" id="top5-container"></div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100">
+                <div class="flex items-center gap-2 mb-2.5">
+                  <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center">
+                    <i data-lucide="square" class="w-3.5 h-3.5 fill-slate-600"></i>
+                  </span>
+                  <h4 class="text-sm font-bold text-slate-900" data-i18n="bottom5Title">5 Kualiti Terendah (Petak)</h4>
+                </div>
+                <div class="flex flex-wrap gap-1.5" id="bottom5-container"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Inner Spark Insights (Strengths, Watch-outs & Development) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-emerald-500">
+            <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm mb-3">
+              <i data-lucide="award" class="w-4 h-4"></i>
+              <span data-i18n="strengthsCardTitle">Kekuatan Semula Jadi</span>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600" id="strengths-list"></ul>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-amber-500">
+            <div class="flex items-center gap-2 text-amber-700 font-bold text-sm mb-3">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              <span data-i18n="weaknessesCardTitle">Titik Buta &amp; Risiko</span>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600" id="weaknesses-list"></ul>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-blue-600">
+            <div class="flex items-center gap-2 text-blue-700 font-bold text-sm mb-3">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <span data-i18n="devCardTitle">Cadangan Pembangunan Diri</span>
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600" id="dev-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: TIGA PERSONA (UNDERLYING, EVERYDAY, OVEREXTENDED)   -->
+      <!-- ========================================================= -->
+      <section id="section-personas" class="hidden space-y-6">
+        <!-- Intro Card -->
+        <div class="glass-card rounded-2xl p-6 shadow-sm">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900" data-i18n="personasHeader">
+            Tiga Perspektif Diri: Tersirat, Harian &amp; Terlampau
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-4xl" data-i18n="personasSubheader">
+            Lumina Spark membezakan motivasi dalaman semula jadi anda (Underlying), tingkah laku yang anda adaptasikan di tempat kerja (Everyday), dan tindak balas bawah sedar apabila berdepan tekanan tinggi (Overextended).
+          </p>
+        </div>
+
+        <!-- 3 Persona Cards Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="three-personas-cards"></div>
+
+        <!-- Comparative Table / Bars across 4 Archetypes & 8 Aspects by Persona -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 4 Archetypes Split by Persona -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-6 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-1" data-i18n="archSplitTitle">
+              4 Arketip Mengikut Persona
+            </h3>
+            <p class="text-xs text-slate-500 mb-4" data-i18n="archSplitSub">
+              Perbandingan peratusan Tersirat vs Harian vs Terlampau
+            </p>
+            <div class="space-y-5" id="archetypes-split-container"></div>
+          </div>
+
+          <!-- 8 Aspects Split by Persona -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900" data-i18n="aspSplitTitle">
+                  8 Aspek Mengikut Persona
+                </h3>
+                <p class="text-xs text-slate-500" data-i18n="aspSplitSub">
+                  Perhatikan perubahan ketara apabila beralih ke mod tekanan
+                </p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> <span data-i18n="pUnderlying">Tersirat</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> <span data-i18n="pEveryday">Harian</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> <span data-i18n="pOverextended">Terlampau</span></span>
+              </div>
+            </div>
+            <div class="space-y-4" id="aspects-split-container"></div>
+          </div>
+        </div>
+
+        <!-- Key Persona Shift Highlights -->
+        <div class="glass-card rounded-2xl p-6 shadow-sm bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+          <h3 class="text-base font-bold flex items-center gap-2 mb-3">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+            <span data-i18n="shiftAnalysisTitle">Analisis Dinamik Peralihan Persona Mohd Faiz</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-200" id="persona-shifts-grid"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: 24 KUALITI TERPERINCI (OPPOSING POLARITY MATRIX)    -->
+      <!-- ========================================================= -->
+      <section id="section-qualities" class="hidden space-y-6">
+        <!-- Filter & Search Controls -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900" data-i18n="q24Header">
+                Matriks Polariti 24 Kualiti (12 Pasangan Bertentangan)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="q24Subheader">
+                Bandingkan pasangan kualiti bertentangan mengikut lensa persona atau tapis peralihan drastik.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <!-- Search input -->
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  id="quality-search"
+                  oninput="renderQualities()"
+                  placeholder="Cari kualiti..."
+                  class="pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 w-44 sm:w-56"
+                />
+              </div>
+
+              <!-- Shift Filter -->
+              <select id="quality-filter" onchange="renderQualities()" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="all" data-i18n="filterAll">Semua 12 Pasangan</option>
+                <option value="shifts" data-i18n="filterShifts">Peralihan Ketara (Tersirat vs Harian)</option>
+                <option value="overextended" data-i18n="filterOver">Risiko Terlampau Tinggi (&ge;70%)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Persona Selector Pills -->
+          <div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-500 mr-1" data-i18n="viewLens">Paparan Lensa:</span>
+            <button onclick="setQualityPersona('overall')" id="q-btn-overall" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white smooth-transition" data-i18n="pOverall">
+              Keseluruhan
+            </button>
+            <button onclick="setQualityPersona('underlying')" id="q-btn-underlying" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 smooth-transition" data-i18n="pUnderlying">
+              Tersirat (Underlying)
+            </button>
+            <button onclick="setQualityPersona('everyday')" id="q-btn-everyday" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 smooth-transition" data-i18n="pEveryday">
+              Harian (Everyday)
+            </button>
+            <button onclick="setQualityPersona('overextended')" id="q-btn-overextended" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 smooth-transition" data-i18n="pOverextended">
+              Terlampau (Overextended)
+            </button>
+            <button onclick="setQualityPersona('compare')" id="q-btn-compare" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 smooth-transition" data-i18n="pCompareAll">
+              Banding Semua (3 Persona)
+            </button>
+          </div>
+        </div>
+
+        <!-- 12 Opposing Pairs List -->
+        <div class="space-y-4" id="qualities-pairs-container"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: KOMUNIKASI & KERJA BERPASUKAN (TEAMWORK & GROWTH)  -->
+      <!-- ========================================================= -->
+      <section id="section-teamwork" class="hidden space-y-6">
+        <!-- Communication Preferences Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- How Faiz prefers to communicate -->
+          <div class="glass-card rounded-2xl p-6 shadow-sm border-t-4 border-t-indigo-600">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900" data-i18n="commGiveTitle">
+                Cara Anda Berkomunikasi dengan Orang Lain
+              </h3>
+            </div>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-600" id="comm-give-list"></ul>
+          </div>
+
+          <!-- How Faiz likes others to communicate with him -->
+          <div class="glass-card rounded-2xl p-6 shadow-sm border-t-4 border-t-emerald-600">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="ear" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900" data-i18n="commReceiveTitle">
+                Cara Anda Suka Orang Lain Berkomunikasi dengan Anda
+              </h3>
+            </div>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-600" id="comm-receive-list"></ul>
+          </div>
+
+          <!-- What irritates Faiz -->
+          <div class="glass-card rounded-2xl p-6 shadow-sm border-t-4 border-t-rose-600">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="flame" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900" data-i18n="commIrritateTitle">
+                Perkara yang Boleh Mengganggu Anda dalam Komunikasi
+              </h3>
+            </div>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-600" id="comm-irritate-list"></ul>
+          </div>
+
+          <!-- Communication Improvement Suggestions -->
+          <div class="glass-card rounded-2xl p-6 shadow-sm border-t-4 border-t-amber-500">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="lightbulb" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-900" data-i18n="commImproveTitle">
+                Cadangan Menambah Baik Komunikasi Anda
+              </h3>
+            </div>
+            <ul class="space-y-3 text-xs sm:text-sm text-slate-600" id="comm-improve-list"></ul>
+          </div>
+        </div>
+
+        <!-- High Performing Team Section -->
+        <div class="glass-card rounded-2xl p-6 shadow-sm">
+          <div class="mb-5">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600" data-i18n="teamBadge">Dinamik Pasukan Berprestasi Tinggi</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-0.5" data-i18n="teamHeader">
+              Sumbangan Kepimpinan, Titik Buta &amp; Pelan Tindakan Pasukan
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Effective Team Contributions -->
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/80">
+              <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                <span data-i18n="teamEffTitle">Keberkesanan Membina Pasukan</span>
+              </h4>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600" id="team-eff-list"></ul>
+            </div>
+
+            <!-- Overplayed Strengths & Blind Spots -->
+            <div class="bg-slate-50 rounded-xl p-5 border border-slate-200/80">
+              <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+                <i data-lucide="eye-off" class="w-4 h-4 text-rose-600"></i>
+                <span data-i18n="teamBlindTitle">Kekuatan Terlampau &amp; Titik Buta</span>
+              </h4>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600" id="team-blind-list"></ul>
+            </div>
+
+            <!-- Actionable Teamwork Growth Plan -->
+            <div class="bg-blue-50/60 rounded-xl p-5 border border-blue-200">
+              <h4 class="text-sm font-bold text-blue-950 flex items-center gap-2 mb-3">
+                <i data-lucide="rocket" class="w-4 h-4 text-blue-600"></i>
+                <span data-i18n="teamActionTitle">Pelan Tindakan Pertumbuhan</span>
+              </h4>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700" id="team-action-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>Personalised Portrait for <strong>Mohd Faiz Bin Rohani</strong> &bull; Facilitated by Simon Kay (Kay Coaching &amp; Consulting)</p>
+        <p>&copy; 2026 Lumina Learning Ltd &bull; Bilingual Interactive Analytics Dashboard</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let currentLang = 'ms'; // Default Bahasa Melayu
+    let currentTab = 'overview';
+    let mandalaPersona = 'overall';
+    let selectedAspectIdx = 3; // Default highlight: Discipline Driven (index 3)
+    let qualityPersona = 'overall';
+
+    // =========================================================================
+    // COMPLETE BILINGUAL DATA REPOSITORY (EXACT NUMBERS FROM PDF)
+    // =========================================================================
+    const i18n = {
+      ms: {
+        badgeTitle: 'Potret Lumina Spark',
+        subtitle: 'Difasilitasi oleh Simon Kay (Kay Coaching & Consulting) • Tarikh: 09 Nov 2026',
+        tabOverview: 'Ringkasan & Mandala',
+        tabPersonas: 'Tiga Persona',
+        tabQualities: '24 Kualiti Terperinci',
+        tabTeamwork: 'Komunikasi & Kerja Berpasukan',
+        execSynthesisLabel: 'Sintesis Analisis Personaliti Eksekutif',
+        execHeadline: 'Pemimpin Berorientasikan Hasil & Disiplin Tinggi dengan Empati Kolaboratif',
+        execSummary: 'Mohd Faiz menggabungkan tenaga <strong>Merah (95%)</strong> yang tegas, logik dan berfokuskan matlamat dengan struktur <strong>Biru (87%)</strong> yang berdisiplin, boleh dipercayai serta teliti. Walaupun skor keseluruhan Hijau (38%) dan Kuning (37%) kelihatan sederhana disebabkan skor rendah pada kualiti fleksibiliti/spontan (1%), beliau mempunyai teras dalaman <em>Kolaboratif (96%)</em> dan <em>Empati (81%)</em> yang sangat kuat—menjadikannya penyatu pasukan yang berprinsip, jujur dan menepati janji.',
+        archetypeTitle: '4 Arketip Utama (Keseluruhan)',
+        mandalaTitle: 'Mandala Lumina Spark (8 Aspek Tingkah Laku)',
+        mandalaSubtitle: 'Klik atau halakan kursor pada kelopak mandala untuk meneroka skor merentas persona',
+        pOverall: 'Keseluruhan',
+        pUnderlying: 'Tersirat',
+        pEveryday: 'Harian',
+        pOverextended: 'Terlampau',
+        pCompareAll: 'Banding Semua (3 Persona)',
+        eightAspectsTitle: 'Kedudukan 8 Aspek Utama',
+        vsPop: 'vs Populasi Bekerja',
+        top5Title: '5 Kualiti Tertinggi (Bintang ★)',
+        bottom5Title: '5 Kualiti Terendah (Petak ■)',
+        strengthsCardTitle: 'Kekuatan Semula Jadi',
+        weaknessesCardTitle: 'Titik Buta & Risiko Potensi',
+        devCardTitle: 'Cadangan Pembangunan Diri',
+        personasHeader: 'Tiga Perspektif Diri: Tersirat, Harian & Terlampau',
+        personasSubheader: 'Lumina Spark membezakan motivasi dalaman semula jadi anda (Underlying), tingkah laku yang diadaptasi di tempat kerja (Everyday), dan tindak balas bawah sedar ketika tertekan (Overextended).',
+        archSplitTitle: '4 Arketip Mengikut Persona',
+        archSplitSub: 'Perbandingan peratusan Tersirat vs Harian vs Terlampau',
+        aspSplitTitle: '8 Aspek Mengikut Persona',
+        aspSplitSub: 'Perhatikan peralihan ketara apabila beralih ke mod tekanan',
+        shiftAnalysisTitle: 'Analisis Dinamik Peralihan Persona Mohd Faiz',
+        q24Header: 'Matriks Polariti 24 Kualiti (12 Pasangan Bertentangan)',
+        q24Subheader: 'Bandingkan pasangan kualiti bertentangan mengikut lensa persona atau tapis peralihan drastik.',
+        searchPlaceholder: 'Cari kualiti (cth: Tough, Logik)...',
+        filterAll: 'Semua 12 Pasangan',
+        filterShifts: 'Peralihan Ketara (Tersirat vs Harian)',
+        filterOver: 'Risiko Terlampau Tinggi (≥70%)',
+        viewLens: 'Paparan Lensa:',
+        commGiveTitle: 'Cara Anda Berkomunikasi dengan Orang Lain',
+        commReceiveTitle: 'Cara Anda Suka Orang Lain Berkomunikasi dengan Anda',
+        commIrritateTitle: 'Perkara yang Mengganggu Anda dalam Komunikasi',
+        commImproveTitle: 'Cadangan Menambah Baik Komunikasi Anda',
+        teamBadge: 'Dinamik Pasukan Berprestasi Tinggi',
+        teamHeader: 'Sumbangan Kepimpinan, Titik Buta & Pelan Tindakan Pasukan',
+        teamEffTitle: 'Keberkesanan Membina Pasukan',
+        teamBlindTitle: 'Kekuatan Terlampau & Titik Buta',
+        teamActionTitle: 'Pelan Tindakan Pertumbuhan'
+      },
+      en: {
+        badgeTitle: 'Lumina Spark Portrait',
+        subtitle: 'Facilitated by Simon Kay (Kay Coaching & Consulting) • Date: 09 Nov 2026',
+        tabOverview: 'Overview & Mandala',
+        tabPersonas: 'Three Personas',
+        tabQualities: '24 Qualities Detail',
+        tabTeamwork: 'Communication & Teamwork',
+        execSynthesisLabel: 'Executive Personality Analysis Synthesis',
+        execHeadline: 'Outcome-Focused & Highly Disciplined Leader with Collaborative Empathy',
+        execSummary: 'Mohd Faiz blends assertive, logical, goal-driven <strong>Red (95%)</strong> energy with structured, reliable, and detail-oriented <strong>Blue (87%)</strong> discipline. While overall Green (38%) and Yellow (37%) scores appear moderate due to 1% scores in flexibility/spontaneity, he possesses deeply rooted <em>Collaborative (96%)</em> and <em>Empathetic (81%)</em> qualities—making him a principled, authentic team builder who honors commitments.',
+        archetypeTitle: '4 Core Archetypes (Overall)',
+        mandalaTitle: 'Lumina Spark Mandala (8 Behavioural Aspects)',
+        mandalaSubtitle: 'Click or hover over mandala petals to inspect scores across personas',
+        pOverall: 'Overall',
+        pUnderlying: 'Underlying',
+        pEveryday: 'Everyday',
+        pOverextended: 'Overextended',
+        pCompareAll: 'Compare All (3 Personas)',
+        eightAspectsTitle: '8 Core Aspects Ranking',
+        vsPop: 'vs Working Population',
+        top5Title: 'Top 5 Claimed Qualities (Stars ★)',
+        bottom5Title: 'Bottom 5 Unclaimed Qualities (Squares ■)',
+        strengthsCardTitle: 'Natural Strengths',
+        weaknessesCardTitle: 'Blind Spots & Possible Weaknesses',
+        devCardTitle: 'Suggested Development Methods',
+        personasHeader: 'Three Perspectives on Who You Are: Underlying, Everyday & Overextended',
+        personasSubheader: 'Lumina Spark distinguishes your natural inner motivations (Underlying), adapted workplace behaviours (Everyday), and unconscious reactions under high pressure (Overextended).',
+        archSplitTitle: '4 Archetypes Split by Persona',
+        archSplitSub: 'Percentage comparison across Underlying vs Everyday vs Overextended',
+        aspSplitTitle: '8 Aspects Split by Persona',
+        aspSplitSub: 'Notice how behavioural energy shifts under stress',
+        shiftAnalysisTitle: 'Dynamic Persona Shift Analysis for Mohd Faiz',
+        q24Header: '24 Qualities Polarity Matrix (12 Opposing Pairs)',
+        q24Subheader: 'Compare opposing quality pairs by persona lens or filter major behavioural shifts.',
+        searchPlaceholder: 'Search qualities (e.g. Tough, Logical)...',
+        filterAll: 'All 12 Pairs',
+        filterShifts: 'Major Shifts (Underlying vs Everyday)',
+        filterOver: 'High Overextended Risk (≥70%)',
+        viewLens: 'Persona Lens:',
+        commGiveTitle: 'How You Prefer to Communicate with Others',
+        commReceiveTitle: 'How You Like Others to Communicate with You',
+        commIrritateTitle: 'What is Likely to Irritate You in Communication',
+        commImproveTitle: 'Suggestions to Improve Your Communication',
+        teamBadge: 'Creating a High Performing Team',
+        teamHeader: 'Leadership Effectiveness, Blind Spots & Team Action Plan',
+        teamEffTitle: 'Effective Team-Building Strengths',
+        teamBlindTitle: 'Overplayed Strengths & Blind Spots',
+        teamActionTitle: 'Actionable Growth Plan'
+      }
+    };
+
+    const archetypesData = [
+      { id: 'red', name: { ms: 'Merah (Outcome)', en: 'Red (Outcome)' }, color: '#E11D48', bg: 'bg-rose-600', overall: 95, underlying: 99, everyday: 98, overextended: 25 },
+      { id: 'blue', name: { ms: 'Biru (Discipline)', en: 'Blue (Discipline)' }, color: '#2563EB', bg: 'bg-blue-600', overall: 87, underlying: 97, everyday: 94, overextended: 53 },
+      { id: 'green', name: { ms: 'Hijau (People)', en: 'Green (People)' }, color: '#059669', bg: 'bg-emerald-600', overall: 38, underlying: 58, everyday: 45, overextended: 12 },
+      { id: 'yellow', name: { ms: 'Kuning (Inspiration)', en: 'Yellow (Inspiration)' }, color: '#F59E0B', bg: 'bg-amber-500', overall: 37, underlying: 54, everyday: 34, overextended: 7 }
+    ];
+
+    // Ordered clockwise starting from Top (12 o'clock) matching Lumina Spark Mandala
+    const aspectsData = [
+      {
+        id: 'inspiration',
+        name: { ms: 'Berpandukan Inspirasi', en: 'Inspiration Driven' },
+        qualities: { ms: 'Boleh Menyesuai • Fleksibel • Spontan', en: 'Adaptable • Flexible • Spontaneous' },
+        color: '#84CC16',
+        overall: 1, underlying: 7, everyday: 1, overextended: 1,
+        desc: {
+          ms: 'Sangat rendah (1%) — lebih mengutamakan struktur, perancangan rapi dan komitmen berbanding tindakan spontan.',
+          en: 'Very low (1%) — strongly prefers structured plans and firm commitments over spontaneous or unstructured action.'
+        }
+      },
+      {
+        id: 'bigpicture',
+        name: { ms: 'Pemikiran Gambaran Besar', en: 'Big Picture Thinking' },
+        qualities: { ms: 'Konseptual • Imaginatif • Radikal', en: 'Conceptual • Imaginative • Radical' },
+        color: '#EAB308',
+        overall: 59, underlying: 93, everyday: 50, overextended: 11,
+        desc: {
+          ms: 'Tinggi secara tersirat (93%) dengan daya imaginasi dan idea baharu, namun disederhanakan kepada 50% dalam tugasan harian.',
+          en: 'High underlying capacity (93%) for creative & radical ideas, moderated to 50% in day-to-day execution.'
+        }
+      },
+      {
+        id: 'extraverted',
+        name: { ms: 'Ekstravert', en: 'Extraverted' },
+        qualities: { ms: 'Peramah • Ekspresif • Mengambil Alih', en: 'Sociable • Demonstrative • Takes Charge' },
+        color: '#F97316',
+        overall: 59, underlying: 99, everyday: 90, overextended: 39,
+        desc: {
+          ms: 'Sangat bertenaga dalam berinteraksi, ramah dan berinisiatif memimpin perbincangan (99% Tersirat / 90% Harian).',
+          en: 'Highly sociable, enthusiastic, and proactive in taking initiative within groups (99% Underlying / 90% Everyday).'
+        }
+      },
+      {
+        id: 'outcome',
+        name: { ms: 'Berfokuskan Hasil', en: 'Outcome Focused' },
+        qualities: { ms: 'Tegas • Kompetitif • Logik', en: 'Tough • Competitive • Logical' },
+        color: '#E11D48',
+        overall: 68, underlying: 83, everyday: 82, overextended: 4,
+        desc: {
+          ms: 'Mengaplikasikan penaakulan logik secara objektif dan berterus-terang demi mencapai sasaran.',
+          en: 'Applies rigorous objective logic and candid directness to drive measurable outcomes.'
+        }
+      },
+      {
+        id: 'discipline',
+        name: { ms: 'Berpandukan Disiplin', en: 'Discipline Driven' },
+        qualities: { ms: 'Bermatlamat • Terancang • Boleh Dipercayai', en: 'Purposeful • Structured • Reliable' },
+        color: '#7C3AED',
+        overall: 92, underlying: 95, everyday: 85, overextended: 68,
+        desc: {
+          ms: 'Aspek paling dominan (92%) — amat menepati masa, berdisiplin tinggi dan berpegang teguh pada komitmen.',
+          en: 'Most dominant overall aspect (92%) — highly punctual, methodical, and deeply committed to delivering promises.'
+        }
+      },
+      {
+        id: 'downtoearth',
+        name: { ms: 'Praktikal & Realistik', en: 'Down to Earth' },
+        qualities: { ms: 'Praktikal • Berasaskan Bukti • Berhati-hati', en: 'Practical • Evidence-Based • Cautious' },
+        color: '#2563EB',
+        overall: 64, underlying: 73, everyday: 67, overextended: 62,
+        desc: {
+          ms: 'Menghargai fakta yang boleh diperhatikan, ketelitian data dan kaedah yang telah terbukti berkesan.',
+          en: 'Values observable facts, precision, and tried-and-tested methodologies.'
+        }
+      },
+      {
+        id: 'introverted',
+        name: { ms: 'Introvert', en: 'Introverted' },
+        qualities: { ms: 'Pemerhati • Terkawal • Intim', en: 'Observing • Measured • Intimate' },
+        color: '#0D9488',
+        overall: 86, underlying: 89, everyday: 88, overextended: 24,
+        desc: {
+          ms: 'Memerlukan masa bersendirian untuk berfikir mendalam sebelum bersuara; kata-kata sentiasa bernas dan dipertimbangkan.',
+          en: 'Energised by inner reflection; thinks carefully before speaking so every contribution carries weight.'
+        }
+      },
+      {
+        id: 'people',
+        name: { ms: 'Berfokuskan Manusia', en: 'People Focused' },
+        qualities: { ms: 'Bertolak Ansur • Kolaboratif • Empati', en: 'Accommodating • Collaborative • Empathetic' },
+        color: '#10B981',
+        overall: 78, underlying: 98, everyday: 96, overextended: 43,
+        desc: {
+          ms: 'Sangat menyokong kerja berpasukan menang-menang, menghargai sumbangan orang lain dan peka terhadap emosi pasukan.',
+          en: 'Champions win-win collaboration, uplifts teammates, and remains deeply considerate of others’ feelings.'
+        }
+      }
+    ];
+
+    const top5Qualities = [
+      { name: { ms: 'Kolaboratif (Collaborative)', en: 'Collaborative' }, score: 96, color: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      { name: { ms: 'Boleh Dipercayai (Reliable)', en: 'Reliable' }, score: 94, color: 'bg-blue-50 text-blue-800 border-blue-200' },
+      { name: { ms: 'Logik (Logical)', en: 'Logical' }, score: 91, color: 'bg-rose-50 text-rose-800 border-rose-200' },
+      { name: { ms: 'Pemerhati (Observing)', en: 'Observing' }, score: 91, color: 'bg-teal-50 text-teal-800 border-teal-200' },
+      { name: { ms: 'Ekspresif (Demonstrative)', en: 'Demonstrative' }, score: 91, color: 'bg-orange-50 text-orange-800 border-orange-200' }
+    ];
+
+    const bottom5Qualities = [
+      { name: { ms: 'Boleh Menyesuai (Adaptable)', en: 'Adaptable' }, score: 1 },
+      { name: { ms: 'Fleksibel (Flexible)', en: 'Flexible' }, score: 1 },
+      { name: { ms: 'Spontan (Spontaneous)', en: 'Spontaneous' }, score: 1 },
+      { name: { ms: 'Kompetitif (Competitive)', en: 'Competitive' }, score: 22 },
+      { name: { ms: 'Intim (Intimate)', en: 'Intimate' }, score: 28 }
+    ];
+
+    const overviewCardsContent = {
+      ms: {
+        strengths: [
+          '<strong>Pertimbangan Impak yang Teliti:</strong> Mengambil kira setiap fakta dan reaksi sebelum bersuara, menjadikan pandangan anda sangat dihormati.',
+          '<strong>Pemain Pasukan Win-Win (96%):</strong> Memperkasa rakan sekerja tanpa menyekat autonomi mereka serta meraikan kejayaan pasukan.',
+          '<strong>Pemula Perbualan yang Mesra:</strong> Mudah bergaul dengan kumpulan baharu dan memastikan tiada ahli yang tersisih dalam perbincangan.'
+        ],
+        weaknesses: [
+          '<strong>Kurang Terbuka kepada Perubahan:</strong> Kecenderungan berpegang pada proses tradisi boleh menyebabkan idea baharu yang baik ditolak terlalu awal.',
+          '<strong>Tenggelam dalam Perincian Data:</strong> Kadangkala terlalu fokus pada fakta mikro sehingga terlepas pandang matlamat besar pasukan.',
+          '<strong>Terlalu Merendah Diri:</strong> Sifat terlalu percaya dan menolak pujian boleh disalahertikan oleh rakan sekerja yang lebih kompetitif.'
+        ],
+        development: [
+          '<strong>Latih Keputusan Spontan:</strong> Buat komitmen atau keputusan baharu sekali-sekala tanpa terperangkap dalam kitaran analisis berulang.',
+          '<strong>Rentasi Karenah Birokrasi:</strong> Apabila polisi organisasi menghalang pencapaian matlamat, cari jalan penyelesaian praktikal berbanding terikat pada prosedur semata-mata.',
+          '<strong>Seimbangkan Masa Sendiri & Sosial:</strong> Teruskan rutin masa "decompress" harian anda untuk mengekalkan ketajaman pemikiran.'
+        ]
+      },
+      en: {
+        strengths: [
+          '<strong>Thoughtful Impact Awareness:</strong> Carefully weighs prior context and group reactions before speaking, ensuring your words carry high credibility.',
+          '<strong>Win-Win Team Player (96%):</strong> Empowers colleagues while respecting their autonomy and generously acknowledging others’ achievements.',
+          '<strong>Natural Conversation Initiator:</strong> Effortlessly connects with new groups and ensures inclusive participation in discussions.'
+        ],
+        weaknesses: [
+          '<strong>Reluctance Toward Change:</strong> Attachment to established systems can lead to dismissing promising new ideas prematurely.',
+          '<strong>Overwhelmed by Granular Data:</strong> Can occasionally focus too narrowly on facts and details, losing sight of the broader strategic goal.',
+          '<strong>Excessive Modesty & Trust:</strong> Deflecting credit and high trust may be misread as naivety by more competitive colleagues.'
+        ],
+        development: [
+          '<strong>Practice Spontaneity:</strong> Make an occasional spontaneous decision or fresh commitment to break repetitive analytical cycles.',
+          '<strong>Navigate Red Tape Pragmatically:</strong> When rigid procedures block progress, prioritize getting meaningful results over strict bureaucracy.',
+          '<strong>Protect Decompression Time:</strong> Honour your daily need for quiet reflection to prevent groupthink and recharge energy.'
+        ]
+      }
+    };
+
+    const threePersonasData = [
+      {
+        key: 'underlying',
+        icon: 'compass',
+        accent: 'border-indigo-500 bg-indigo-50/40',
+        badgeColor: 'bg-indigo-600 text-white',
+        title: { ms: '1. Persona Tersirat (Underlying)', en: '1. Underlying Persona' },
+        subtitle: { ms: 'Diri Semula Jadi & Motivasi Dalaman', en: 'Natural Self & Core Motivations' },
+        blend: {
+          ms: 'Merah Ekstravert (99%) + Berfokuskan Manusia (98%) + Disiplin (95%)',
+          en: 'Extraverted Red (99%) + People Focused (98%) + Discipline Driven (95%)'
+        },
+        points: {
+          ms: [
+            'Lebih gemar bekerja dalam kumpulan kecil atau bersendirian, namun mudah menyesuaikan diri dalam pasukan besar.',
+            'Memiliki bakat semula jadi menggabungkan pertimbangan emosi (Empati 88%) dan rasional (Logik 99%) dalam membuat keputusan.',
+            'Secara dalaman sangat imaginatif (97%) dan terbuka kepada pembaharuan radikal (97%), walaupun jarang ditonjolkan secara terbuka.'
+          ],
+          en: [
+            'Prefers working independently or in small groups, while adapting smoothly to larger team settings.',
+            'Innate talent for blending emotional intelligence (Empathetic 88%) with rigorous logic (Logical 99%) in decision-making.',
+            'Internally highly imaginative (97%) and open to radical ideas (97%), though kept selective in day-to-day expression.'
+          ]
+        }
+      },
+      {
+        key: 'everyday',
+        icon: 'briefcase',
+        accent: 'border-rose-500 bg-rose-50/40',
+        badgeColor: 'bg-rose-600 text-white',
+        title: { ms: '2. Persona Harian (Everyday)', en: '2. Everyday Persona' },
+        subtitle: { ms: 'Tingkah Laku Adaptasi di Tempat Kerja', en: 'Conscious Workplace Adaptation' },
+        blend: {
+          ms: 'Merah Berfokuskan Manusia (98% / 96%) + Ekstravert (90%) + Introvert (88%)',
+          en: 'People-Focused Red (98% / 96%) + Extraverted (90%) + Introverted (88%)'
+        },
+        points: {
+          ms: [
+            'Secara semula jadi bukan seorang yang suka berkonfrontasi (Tough Tersirat 21%), tetapi di tempat kerja tampil sangat tegas dan berterus-terang (Tough Harian 98%) demi menyelesaikan masalah.',
+            'Meningkatkan struktur perancangan (Structured 89%) dan kawalan emosi (Measured 84%) untuk mengekalkan profesionalisme.',
+            'Walaupun kurang gemar perbincangan teori semata-mata, anda telah melatih keupayaan pemikiran konseptual (91%) dan praktikal (89%) secara seimbang.'
+          ],
+          en: [
+            'Not naturally confrontational (Underlying Tough 21%), yet deliberately adopts a candid, direct stance at work (Everyday Tough 98%) to resolve issues efficiently.',
+            'Amplifies structured planning (89%) and emotional composure (Measured 84%) to maintain reliability and executive presence.',
+            'Bridges abstract conceptual thinking (91%) with realistic practicality (89%) to communicate effectively across teams.'
+          ]
+        }
+      },
+      {
+        key: 'overextended',
+        icon: 'shield-alert',
+        accent: 'border-amber-500 bg-amber-50/40',
+        badgeColor: 'bg-amber-600 text-white',
+        title: { ms: '3. Persona Terlampau (Overextended)', en: '3. Overextended Persona' },
+        subtitle: { ms: 'Reaksi Bawah Sedar Ketika Tekanan Tinggi', en: 'Unconscious Reaction Under High Stress' },
+        blend: {
+          ms: 'Biru Berpandukan Disiplin (53% / 68%) + Praktikal (62%) + Manusia (43%)',
+          en: 'Discipline-Driven Blue (53% / 68%) + Down to Earth (62%) + People Focused (43%)'
+        },
+        points: {
+          ms: [
+            'Apabila tertekan, anda beralih ke mod Biru: menjadi sangat fokus pada satu matlamat (Goal Fixated 73%) dan menolak idea baharu yang dianggap tidak relevan (Change Resistant 84%).',
+            'Berlindung di sebalik fakta dan statistik (Lost in the Details 81%), menghabiskan terlalu banyak masa mengumpul data sehingga melambatkan tindakan.',
+            'Sifat boleh dipercayai boleh bertukar menjadi teragak-agak (Hesitant 71%) kerana bimbang tidak dapat memenuhi komitmen.'
+          ],
+          en: [
+            'Under pressure, shifts into Blue energy: becoming single-minded (Goal Fixated 73%) and resistant to new ideas (Change Resistant 84%).',
+            'Takes refuge in facts and statistics (Lost in the Details 81%), risking analysis paralysis that delays action.',
+            'High reliability can tip into hesitation (Hesitant 71%) out of concern for failing to meet commitments.'
+          ]
+        }
+      }
+    ];
+
+    const personaShiftsInsights = {
+      ms: [
+        {
+          title: 'Lonjakan Ketegasan (Tough: 21% → 98%)',
+          desc: 'Di sebalik sifat semula jadi yang lembut dan bertolak ansur (94%), Mohd Faiz secara sedar meningkatkan ketegasan di tempat kerja untuk memastikan akauntabiliti dan penyelesaian masalah pantas.'
+        },
+        {
+          title: 'Penapisan Idea Radikal (Radical: 97% → 10%)',
+          desc: 'Pemikiran inovatif dan berani mencabar tradisi sangat tinggi secara dalaman (97%), tetapi ditapis ketat dalam rutin harian (10%) demi menjaga kestabilan dan ketepatan jadual.'
+        },
+        {
+          title: 'Kubudata Ketika Tertekan (Evidence-Based: 26% → 81%)',
+          desc: 'Dalam keadaan tenang, beliau tidak suka mengumpul data berlebihan (26%). Namun apabila berdepan krisis, beliau berlindung di sebalik bukti terperinci (81%).'
+        }
+      ],
+      en: [
+        {
+          title: 'Assertiveness Surge (Tough: 21% → 98%)',
+          desc: 'Beneath an accommodating natural core (94%), Mohd Faiz consciously dials up directness at work to enforce accountability and drive swift problem resolution.'
+        },
+        {
+          title: 'Filtering Radical Ideas (Radical: 97% → 10%)',
+          desc: 'Internally brimming with unconventional ideas (97%), he deliberately reins them in during daily operations (10%) to protect reliability and delivery timelines.'
+        },
+        {
+          title: 'Data Refuge Under Stress (Evidence-Based: 26% → 81%)',
+          desc: 'Normally averse to excessive data gathering (26%), under high pressure he retreats into granular facts and statistics (81%) for security.'
+        }
+      ]
+    };
+
+    // Exact 12 Opposing Pairs (24 Qualities) from Pages 16, 22, 23, 24, 25
+    const qualitiesPairs = [
+      {
+        id: 1,
+        left: {
+          en: 'Intimate', ms: 'Intim', color: '#0D9488',
+          descEn: 'Listens first and gravitates towards one-to-one conversations',
+          descMs: 'Mendengar dahulu dan cenderung kepada perbualan satu-dengan-satu',
+          overall: 28, underlying: 30, everyday: 34, overextended: 41,
+          overEn: 'Intimate to Passive', overMs: 'Intim ke Pasif'
+        },
+        right: {
+          en: 'Takes Charge', ms: 'Mengambil Alih', color: '#E11D48',
+          descEn: 'Seizes the initiative in a group and is drawn towards authority positions',
+          descMs: 'Mengambil inisiatif dalam kumpulan dan cenderung ke posisi autoriti',
+          overall: 72, underlying: 90, everyday: 73, overextended: 41,
+          overEn: 'Takes Charge to Controlling', overMs: 'Mengambil Alih ke Mengawal'
+        },
+        majorShift: false
+      },
+      {
+        id: 2,
+        left: {
+          en: 'Accommodating', ms: 'Bertolak Ansur', color: '#10B981',
+          descEn: 'Strives for harmony and is willing to adjust their stance in a conflict',
+          descMs: 'Mengutamakan harmoni dan sedia melaraskan pendirian dalam konflik',
+          overall: 73, underlying: 94, everyday: 46, overextended: 50,
+          overEn: 'Accommodating to Acquiescing', overMs: 'Bertolak Ansur ke Mengalah'
+        },
+        right: {
+          en: 'Tough', ms: 'Tegas', color: '#E11D48',
+          descEn: 'Argues forcefully and is comfortable with conflict',
+          descMs: 'Berhujah dengan tegas dan selesa menangani konflik',
+          overall: 60, underlying: 21, everyday: 98, overextended: 37,
+          overEn: 'Tough to Seeks Conflict', overMs: 'Tegas ke Mencari Konflik'
+        },
+        majorShift: true
+      },
+      {
+        id: 3,
+        left: {
+          en: 'Collaborative', ms: 'Kolaboratif', color: '#059669',
+          descEn: 'Team player with a win/win mindset',
+          descMs: 'Pemain pasukan dengan minda menang-menang',
+          overall: 96, underlying: 98, everyday: 97, overextended: 51,
+          overEn: 'Collaborative to Consensus Obsessed', overMs: 'Kolaboratif ke Obses Konsensus'
+        },
+        right: {
+          en: 'Competitive', ms: 'Kompetitif', color: '#DC2626',
+          descEn: 'Strong willed with a win/lose mindset',
+          descMs: 'Berkeazaman tinggi dengan minda menang-kalah',
+          overall: 22, underlying: 45, everyday: 26, overextended: 17,
+          overEn: 'Competitive to Win at All Costs', overMs: 'Kompetitif ke Menang Apa Jua Cara'
+        },
+        majorShift: false
+      },
+      {
+        id: 4,
+        left: {
+          en: 'Empathetic', ms: 'Empati', color: '#10B981',
+          descEn: 'Considerate and in touch with other people’s feelings',
+          descMs: 'Bertimbang rasa dan peka dengan perasaan orang lain',
+          overall: 81, underlying: 88, everyday: 95, overextended: 36,
+          overEn: 'Empathetic to Emotionally Stretched', overMs: 'Empati ke Terkuras Emosi'
+        },
+        right: {
+          en: 'Logical', ms: 'Logik', color: '#E11D48',
+          descEn: 'Objective and rigorously applies reason',
+          descMs: 'Objektif dan mengaplikasikan penaakulan secara teliti',
+          overall: 91, underlying: 99, everyday: 79, overextended: 38,
+          overEn: 'Logical to Argumentative', overMs: 'Logik ke Suka Berdebat'
+        },
+        majorShift: false
+      },
+      {
+        id: 5,
+        left: {
+          en: 'Adaptable', ms: 'Boleh Menyesuai', color: '#84CC16',
+          descEn: 'Works in passionate bursts towards emergent goals',
+          descMs: 'Bekerja secara bersemangat ke arah matlamat yang muncul',
+          overall: 1, underlying: 63, everyday: 1, overextended: 1,
+          overEn: 'Adaptable to Unfocused', overMs: 'Boleh Menyesuai ke Tidak Fokus'
+        },
+        right: {
+          en: 'Purposeful', ms: 'Bermatlamat', color: '#E11D48',
+          descEn: 'Sets ambitious goals and then works diligently towards them',
+          descMs: 'Menetapkan matlamat bercita-cita tinggi dan berusaha tekun mencapainya',
+          overall: 88, underlying: 98, everyday: 54, overextended: 73,
+          overEn: 'Purposeful to Goal Fixated', overMs: 'Bermatlamat ke Taksub Matlamat'
+        },
+        majorShift: true
+      },
+      {
+        id: 6,
+        left: {
+          en: 'Flexible', ms: 'Fleksibel', color: '#65A30D',
+          descEn: 'Easy going and informal',
+          descMs: 'Santai dan tidak formal',
+          overall: 1, underlying: 1, everyday: 7, overextended: 3,
+          overEn: 'Flexible to Chaotic', overMs: 'Fleksibel ke Kelam-Kabut'
+        },
+        right: {
+          en: 'Structured', ms: 'Terancang', color: '#7C3AED',
+          descEn: 'An organised and effective planner',
+          descMs: 'Perancang yang teratur dan berkesan',
+          overall: 72, underlying: 60, everyday: 89, overextended: 44,
+          overEn: 'Structured to Rigid Planning', overMs: 'Terancang ke Perancangan Kaku'
+        },
+        majorShift: false
+      },
+      {
+        id: 7,
+        left: {
+          en: 'Spontaneous', ms: 'Spontan', color: '#EAB308',
+          descEn: 'Makes quick gut-feel decisions',
+          descMs: 'Membuat keputusan pantas berdasarkan gerak hati',
+          overall: 1, underlying: 17, everyday: 1, overextended: 9,
+          overEn: 'Spontaneous to Impulsive', overMs: 'Spontan ke Impulsif'
+        },
+        right: {
+          en: 'Reliable', ms: 'Boleh Dipercayai', color: '#2563EB',
+          descEn: 'Disciplined and meets commitments',
+          descMs: 'Berdisiplin dan menepati komitmen',
+          overall: 94, underlying: 96, everyday: 85, overextended: 71,
+          overEn: 'Reliable to Hesitant', overMs: 'Boleh Dipercayai ke Teragak-agak'
+        },
+        majorShift: false
+      },
+      {
+        id: 8,
+        left: {
+          en: 'Conceptual', ms: 'Konseptual', color: '#EAB308',
+          descEn: 'An abstract thinker comfortable with complexity and ambiguity',
+          descMs: 'Pemikir abstrak yang selesa dengan kerumitan dan kekaburan',
+          overall: 52, underlying: 39, everyday: 91, overextended: 20,
+          overEn: 'Conceptual to Unfeasible', overMs: 'Konseptual ke Tidak Praktikal'
+        },
+        right: {
+          en: 'Practical', ms: 'Praktikal', color: '#2563EB',
+          descEn: 'Adopts a realistic and common sense approach',
+          descMs: 'Mengamalkan pendekatan realistik dan logik akal',
+          overall: 42, underlying: 24, everyday: 89, overextended: 10,
+          overEn: 'Practical to Narrow Sighted', overMs: 'Praktikal ke Berpandangan Sempit'
+        },
+        majorShift: true
+      },
+      {
+        id: 9,
+        left: {
+          en: 'Imaginative', ms: 'Imaginatif', color: '#F59E0B',
+          descEn: 'A source of new and creative ideas',
+          descMs: 'Sumber idea baharu dan kreatif',
+          overall: 70, underlying: 97, everyday: 59, overextended: 23,
+          overEn: 'Imaginative to Fantasist', overMs: 'Imaginatif ke Berkhayal'
+        },
+        right: {
+          en: 'Evidence-Based', ms: 'Berasaskan Bukti', color: '#1D4ED8',
+          descEn: 'Focused on observable facts and attentive to details',
+          descMs: 'Fokus pada fakta yang boleh dilihat dan teliti pada perincian',
+          overall: 62, underlying: 26, everyday: 45, overextended: 81,
+          overEn: 'Evidence-Based to Lost in the Details', overMs: 'Berasaskan Bukti ke Tenggelam dalam Perincian'
+        },
+        majorShift: true
+      },
+      {
+        id: 10,
+        left: {
+          en: 'Radical', ms: 'Radikal', color: '#D97706',
+          descEn: 'Embraces change and is willing to challenge tradition',
+          descMs: 'Menerima perubahan dan berani mencabar tradisi',
+          overall: 47, underlying: 97, everyday: 10, overextended: 23,
+          overEn: 'Radical to Change for Sake of Change', overMs: 'Radikal ke Berubah Tanpa Sebab'
+        },
+        right: {
+          en: 'Cautious', ms: 'Berhati-hati', color: '#1E40AF',
+          descEn: 'Resists change - prefers to stick with tried and tested methods',
+          descMs: 'Menolak perubahan - gemar kaedah yang telah teruji',
+          overall: 72, underlying: 68, everyday: 49, overextended: 84,
+          overEn: 'Cautious to Change Resistant', overMs: 'Berhati-hati ke Menentang Perubahan'
+        },
+        majorShift: true
+      },
+      {
+        id: 11,
+        left: {
+          en: 'Sociable', ms: 'Peramah', color: '#F97316',
+          descEn: 'Friendly and energised by interacting with others',
+          descMs: 'Mesra dan bertenaga apabila berinteraksi dengan orang lain',
+          overall: 84, underlying: 99, everyday: 85, overextended: 23,
+          overEn: "Sociable to Can't be Alone", overMs: 'Peramah ke Tidak Boleh Bersendirian'
+        },
+        right: {
+          en: 'Observing', ms: 'Pemerhati', color: '#0D9488',
+          descEn: 'Boundaried and energised by their inner world',
+          descMs: 'Bersempadan dan bertenaga melalui dunia dalaman',
+          overall: 91, underlying: 100, everyday: 96, overextended: 30,
+          overEn: 'Observing to Detached & Aloof', overMs: 'Pemerhati ke Menyisih & Dingin'
+        },
+        majorShift: false
+      },
+      {
+        id: 12,
+        left: {
+          en: 'Demonstrative', ms: 'Ekspresif', color: '#EA580C',
+          descEn: 'Enthusiastic and expresses positive emotions',
+          descMs: 'Bersemangat tinggi dan menzahirkan emosi positif',
+          overall: 91, underlying: 97, everyday: 88, overextended: 57,
+          overEn: 'Demonstrative to Overbearing', overMs: 'Ekspresif ke Terlalu Dominan'
+        },
+        right: {
+          en: 'Measured', ms: 'Terkawal', color: '#0F766E',
+          descEn: 'Serious minded and contains positive emotions',
+          descMs: 'Berfikiran serius dan mengawal penzahiran emosi',
+          overall: 35, underlying: 24, everyday: 84, overextended: 21,
+          overEn: 'Measured to Serious & Withdrawn', overMs: 'Terkawal ke Serius & Menarik Diri'
+        },
+        majorShift: true
+      }
+    ];
+
+    const teamworkData = {
+      ms: {
+        commGive: [
+          'Berkongsi idea rasional yang telah difikirkan secara mendalam bersama kumpulan, sambil tetap mesra berbual dengan ahli pasukan.',
+          'Gemar mengiktiraf dan memuji pencapaian orang lain, tetapi merendah diri dengan menyerahkan kredit kejayaan kepada pasukan.',
+          'Menganalisis situasi secara menyeluruh sebelum menyuarakan pendapat dengan penuh sopan dan berhemah.',
+          'Sentiasa bertutur secara hormat dengan respons yang terkawal dan berlandaskan logik.'
+        ],
+        commReceive: [
+          'Sangat menghargai perbualan dengan individu yang terbuka dan mesra berbual ringan.',
+          'Suka apabila semua ahli menyumbangkan idea dalam perbincangan yang anda kendalikan.',
+          'Menghormati rakan yang boleh dipercayai, menepati kata-kata dan melaksanakan komitmen.',
+          'Seronok berkomunikasi dengan individu yang bertenaga, bersemangat dan serius terhadap kerja mereka.'
+        ],
+        commIrritate: [
+          'Tidak selesa dipaksa bercakap dalam situasi sosial besar apabila anda memilih untuk memerhati, namun tidak suka dipinggirkan.',
+          'Kurang senang dengan individu yang mementingkan diri dan mengabaikan pandangan ahli pasukan lain.',
+          'Tidak suka ditekan memberi jawapan spontan tanpa masa untuk menyusun fikiran terlebih dahulu.',
+          'Kurang selesa dengan persekitaran terlalu formal dengan peraturan ketat, namun juga kekok jika terlalu tidak formal.'
+        ],
+        commImprove: [
+          'Elakkan sikap terlalu berhati-hati daripada membantutkan perbincangan idea baharu dan radikal.',
+          'Beri ruang kepada rakan pasukan yang impulsif meneroka kemungkinan baharu — inspirasi mereka memberi tujuan lebih besar kepada data anda.',
+          'Ingat bahawa prosedur yang terlalu ketat boleh melambatkan tindakan pantas; keputusan segera kadangkala terbaik selagi pasukan dimaklumkan.',
+          'Gunakan suasana yang lebih santai untuk menggalakkan rakan yang pendiam turut berkongsi pandangan.'
+        ],
+        teamEff: [
+          '<strong>Motivasi Diri Tinggi:</strong> Mampu menjana tenaga dalaman ketika semangat pasukan menurun dan menyalurkannya kepada pasukan.',
+          '<strong>Penglibatan Inklusif:</strong> Melibatkan semua ahli dalam strategi dan keputusan supaya wujud rasa tanggungjawab bersama.',
+          '<strong>Penaakulan Jelas & Empati:</strong> Menjelaskan langkah secara logik tersusun sambil tetap meraikan perasaan individu.',
+          '<strong>Semangat Positif:</strong> Keghairahan dan kebijaksanaan memilih masa yang tepat untuk menyuntik tenaga kepada pasukan.'
+        ],
+        teamBlind: [
+          '<strong>Tradisionalis & Sukar Dipujuk:</strong> Lambat menerima inovasi baharu dan cenderung hanya mempercayai pengalaman sendiri.',
+          '<strong>Tekanan Rentak Tinggi:</strong> Matlamat tinggi anda boleh menyebabkan rakan sepasukan yang tidak sehaluan mengambil jalan pintas.',
+          '<strong>Risiko Beban Kerja Berlebihan:</strong> Kerana terlalu boleh dipercayai, pasukan mungkin mengambil kesempatan memberi tugasan melebihi bahagian anda.',
+          '<strong>Kurang Mendengar Ketika Teruja:</strong> Kadangkala terlalu bersemangat menyampaikan hujah sendiri sehingga kurang mendengar pandangan orang lain.'
+        ],
+        teamAction: [
+          '<strong>Terima Perubahan Pasukan:</strong> Lihat manfaat strategik di sebalik inisiatif perubahan dan berikan sokongan awal.',
+          '<strong>Percaya Kepakaran Rakan:</strong> Beri kepercayaan penuh kepada bidang kepakaran ahli pasukan tanpa perlu mengawal semua perincian.',
+          '<strong>Gunakan Ketegasan Berhemah:</strong> Anda tidak perlu bersuara paling lantang; keyakinan yang tenang sudah memadai untuk meraih sokongan.',
+          '<strong>Uji Idea Secara Praktikal:</strong> Jalankan ujian rintis kecil bagi idea baharu sebelum membentangkan dapatan kepada pasukan.'
+        ]
+      },
+      en: {
+        commGive: [
+          'Shares well-formed, rational ideas with the group while enjoying warm social conversation with teammates.',
+          'Generously applauds others’ accomplishments while deflecting personal spotlight onto the whole team.',
+          'Comprehensively analyses situations before sharing opinions politely and courteously.',
+          'Communicates in a respectful, measured manner backed by clear logical reasoning.'
+        ],
+        commReceive: [
+          'Enjoys talking with open, approachable people who welcome friendly small talk.',
+          'Appreciates when everyone actively contributes ideas to discussions you facilitate.',
+          'Values colleagues who demonstrate reliability by keeping their word and meeting commitments.',
+          'Energised by people who are enthusiastic, passionate, and take their work seriously.'
+        ],
+        commIrritate: [
+          'Uncomfortable being forced to speak in large social settings when preferring to observe, yet dislikes being left out.',
+          'Dislikes self-centred communicators who disregard the perspectives and feelings of the team.',
+          'Dislikes being put on the spot without time to organise thoughts beforehand.',
+          'Dislikes overly rigid formal rules, yet feels unsure how to act if settings become completely unstructured.'
+        ],
+        commImprove: [
+          'Ensure caution does not dampen brainstorming around fresh, radical possibilities.',
+          'Give spontaneous teammates room to explore ambiguity — their inspiration provides a bigger purpose for your evidence.',
+          'Recognise when strict procedures slow down necessary speed; quick decisions are sometimes best if stakeholders stay informed.',
+          'Use relaxed, informal settings to help quieter colleagues open up.'
+        ],
+        teamEff: [
+          '<strong>Self-Motivated Catalyst:</strong> Generates internal drive during low-energy periods and uplifts the entire team.',
+          '<strong>Inclusive Decision-Making:</strong> Engages all members in strategy, fostering shared accountability and strong team identity.',
+          '<strong>Clear Logic + Empathy:</strong> Explains plans step-by-step with clarity while making room for personal feelings.',
+          '<strong>Timed Enthusiasm:</strong> Brings infectious passion at the right moments to keep teams focused over time.'
+        ],
+        teamBlind: [
+          '<strong>Traditionalist Skepticism:</strong> Slow to embrace innovation and hard to persuade unless backed by personal experience.',
+          '<strong>High-Pace Pressure:</strong> Ambitious personal standards may inadvertently push teammates to cut corners to keep up.',
+          '<strong>Over-Reliance Risk:</strong> Exceptional reliability can lead teams to overload you with more than your fair share.',
+          '<strong>Eager Advocacy:</strong> Occasional eagerness to make your own point can reduce active listening to others.'
+        ],
+        teamAction: [
+          '<strong>Champion Constructive Change:</strong> Actively look for the benefits in change initiatives and buy into them early.',
+          '<strong>Trust Teammate Expertise:</strong> Give colleagues the benefit of the doubt within their specialist domains.',
+          '<strong>Assert with Calm Conviction:</strong> Speak with steady assertiveness rather than volume to build consensus.',
+          '<strong>Prototype New Ideas:</strong> Test new concepts in practice on a small scale before presenting findings to the team.'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // RENDERING & INTERACTION FUNCTIONS
+    // =========================================================================
+    function setLanguage(lang) {
+      currentLang = lang;
+      // Update toggle button styling
+      const btnMs = document.getElementById('btn-ms');
+      const btnEn = document.getElementById('btn-en');
+      if (lang === 'ms') {
+        btnMs.className = 'px-3 py-1.5 rounded-lg text-xs font-bold smooth-transition bg-slate-900 text-white shadow-sm';
+        btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold smooth-transition text-slate-600 hover:text-slate-900';
+      } else {
+        btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold smooth-transition bg-slate-900 text-white shadow-sm';
+        btnMs.className = 'px-3 py-1.5 rounded-lg text-xs font-bold smooth-transition text-slate-600 hover:text-slate-900';
+      }
+
+      // Translate static [data-i18n] nodes
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.innerHTML = i18n[lang][key];
+        }
+      });
+
+      // Translate search placeholder
+      const searchInput = document.getElementById('quality-search');
+      if (searchInput) {
+        searchInput.placeholder = i18n[lang].searchPlaceholder;
+      }
+
+      // Re-render dynamic views
+      renderOverview();
+      renderPersonas();
+      renderQualities();
+      renderTeamwork();
+      lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['overview', 'personas', 'qualities', 'teamwork'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const sec = document.getElementById(`section-${t}`);
+        if (t === tab) {
+          btn.className = 'tab-active flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap smooth-transition';
+          sec.classList.remove('hidden');
+        } else {
+          btn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap smooth-transition';
+          sec.classList.add('hidden');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1: OVERVIEW & INTERACTIVE MANDALA
+    // -------------------------------------------------------------------------
+    function setMandalaPersona(p) {
+      mandalaPersona = p;
+      ['overall', 'underlying', 'everyday', 'overextended'].forEach(key => {
+        const btn = document.getElementById(`m-btn-${key}`);
+        if (key === p) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white smooth-transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 smooth-transition';
+        }
+      });
+      renderMandalaSVG();
+      updateMandalaInspector(selectedAspectIdx);
+    }
+
+    function renderMandalaSVG() {
+      const container = document.getElementById('mandala-svg-container');
+      const cx = 250;
+      const cy = 250;
+      const maxR = 148;
+      const minR = 24;
+      const ringInner = 162;
+      const ringOuter = 205;
+
+      // Build 8 outer octagon/circle segments + 8 dynamic splash petals
+      let outerSegmentsSVG = '';
+      let petalsSVG = '';
+      let gridCirclesSVG = '';
+
+      // Concentric reference rings (25%, 50%, 75%, 100%)
+      [0.25, 0.5, 0.75, 1].forEach(ratio => {
+        const r = minR + (maxR - minR) * ratio;
+        gridCirclesSVG += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${ratio === 0.5 ? '4 3' : '2 3'}" />`;
+      });
+
+      aspectsData.forEach((aspect, i) => {
+        // Angle centered at -90 deg (top) for index 0, stepping 45 deg clockwise
+        const centerDeg = -90 + i * 45;
+        const startRad = ((centerDeg - 22.5) * Math.PI) / 180;
+        const endRad = ((centerDeg + 22.5) * Math.PI) / 180;
+        const midRad = (centerDeg * Math.PI) / 180;
+
+        // Outer ring arc path
+        const x1In = cx + ringInner * Math.cos(startRad);
+        const y1In = cy + ringInner * Math.sin(startRad);
+        const x2In = cx + ringInner * Math.cos(endRad);
+        const y2In = cy + ringInner * Math.sin(endRad);
+
+        const x1Out = cx + ringOuter * Math.cos(startRad);
+        const y1Out = cy + ringOuter * Math.sin(startRad);
+        const x2Out = cx + ringOuter * Math.cos(endRad);
+        const y2Out = cy + ringOuter * Math.sin(endRad);
+
+        const isSelected = i === selectedAspectIdx;
+        const arcPath = `M ${x1In} ${y1In} L ${x1Out} ${y1Out} A ${ringOuter} ${ringOuter} 0 0 1 ${x2Out} ${y2Out} L ${x2In} ${y2In} A ${ringInner} ${ringInner} 0 0 0 ${x1In} ${y1In} Z`;
+
+        outerSegmentsSVG += `
+          <g class="cursor-pointer group" onclick="selectMandalaAspect(${i})" onmouseenter="selectMandalaAspect(${i})">
+            <path d="${arcPath}" fill="${aspect.color}" opacity="${isSelected ? '1' : '0.85'}" stroke="#ffffff" stroke-width="2.5" class="smooth-transition" />
+          </g>
+        `;
+
+        // Splash petal calculation
+        const score = aspect[mandalaPersona];
+        const petalR = minR + ((maxR - minR) * Math.max(score, 4)) / 100;
+        const spreadRad = (14 * Math.PI) / 180;
+
+        const pStartX = cx + minR * Math.cos(midRad - spreadRad);
+        const pStartY = cy + minR * Math.sin(midRad - spreadRad);
+        const pEndX = cx + minR * Math.cos(midRad + spreadRad);
+        const pEndY = cy + minR * Math.sin(midRad + spreadRad);
+
+        const tipX = cx + petalR * Math.cos(midRad);
+        const tipY = cy + petalR * Math.sin(midRad);
+
+        const ctrl1X = cx + (petalR * 0.72) * Math.cos(midRad - spreadRad * 0.85);
+        const ctrl1Y = cy + (petalR * 0.72) * Math.sin(midRad - spreadRad * 0.85);
+        const ctrl2X = cx + (petalR * 0.72) * Math.cos(midRad + spreadRad * 0.85);
+        const ctrl2Y = cy + (petalR * 0.72) * Math.sin(midRad + spreadRad * 0.85);
+
+        const petalPath = `M ${cx} ${cy} L ${pStartX} ${pStartY} Q ${ctrl1X} ${ctrl1Y} ${tipX} ${tipY} Q ${ctrl2X} ${ctrl2Y} ${pEndX} ${pEndY} Z`;
+
+        // Label placement outside ring
+        const labelR = 228;
+        const lx = cx + labelR * Math.cos(midRad);
+        const ly = cy + labelR * Math.sin(midRad);
+        let textAnchor = 'middle';
+        if (Math.cos(midRad) > 0.35) textAnchor = 'start';
+        else if (Math.cos(midRad) < -0.35) textAnchor = 'end';
+
+        const shortLabel = aspect.name[currentLang];
+
+        petalsSVG += `
+          <g class="cursor-pointer" onclick="selectMandalaAspect(${i})" onmouseenter="selectMandalaAspect(${i})">
+            <path d="${petalPath}" fill="${aspect.color}" fill-opacity="${isSelected ? '0.92' : '0.72'}" stroke="${isSelected ? '#0f172a' : aspect.color}" stroke-width="${isSelected ? '2.5' : '1'}" class="smooth-transition" />
+            <circle cx="${tipX}" cy="${tipY}" r="${isSelected ? '5.5' : '3.5'}" fill="#ffffff" stroke="${aspect.color}" stroke-width="2" />
+            <text x="${lx}" y="${ly}" text-anchor="${textAnchor}" dominant-baseline="middle" font-size="10.5" font-weight="${isSelected ? '800' : '600'}" fill="${isSelected ? '#0f172a' : '#475569'}">
+              ${shortLabel} (${score}%)
+            </text>
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="-45 -10 590 520" class="w-full h-full overflow-visible select-none">
+          ${gridCirclesSVG}
+          ${outerSegmentsSVG}
+          ${petalsSVG}
+          <circle cx="${cx}" cy="${cy}" r="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+          <circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a" />
+        </svg>
+      `;
+    }
+
+    function selectMandalaAspect(idx) {
+      selectedAspectIdx = idx;
+      renderMandalaSVG();
+      updateMandalaInspector(idx);
+    }
+
+    function updateMandalaInspector(idx) {
+      const asp = aspectsData[idx];
+      const nameEl = document.getElementById('inspector-aspect-name');
+      const descEl = document.getElementById('inspector-aspect-desc');
+      const scoresEl = document.getElementById('inspector-scores');
+
+      nameEl.textContent = `${asp.name[currentLang]} (${asp.qualities[currentLang]})`;
+      nameEl.style.color = asp.color;
+      descEl.textContent = asp.desc[currentLang];
+
+      if (currentLang === 'ms') {
+        scoresEl.innerHTML = `Keseluruhan: <span class="text-slate-950">${asp.overall}%</span> &bull; Tersirat: <span class="text-indigo-600">${asp.underlying}%</span> &bull; Harian: <span class="text-rose-600">${asp.everyday}%</span> &bull; Terlampau: <span class="text-amber-600">${asp.overextended}%</span>`;
+      } else {
+        scoresEl.innerHTML = `Overall: <span class="text-slate-950">${asp.overall}%</span> &bull; Underlying: <span class="text-indigo-600">${asp.underlying}%</span> &bull; Everyday: <span class="text-rose-600">${asp.everyday}%</span> &bull; Overextended: <span class="text-amber-600">${asp.overextended}%</span>`;
+      }
+    }
+
+    function renderOverview() {
+      // 1. Overall Archetypes Bars
+      const archContainer = document.getElementById('overall-archetypes-bars');
+      archContainer.innerHTML = archetypesData.map(a => `
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="text-slate-700">${a.name[currentLang]}</span>
+            <span class="font-bold text-slate-900">${a.overall}%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full rounded-full ${a.bg}" style="width: ${a.overall}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // 2. Render Mandala & Inspector
+      renderMandalaSVG();
+      updateMandalaInspector(selectedAspectIdx);
+
+      // 3. Ranked 8 Aspects List
+      const sortedAspects = [...aspectsData].sort((a, b) => b.overall - a.overall);
+      const listEl = document.getElementById('eight-aspects-list');
+      listEl.innerHTML = sortedAspects.map(asp => `
+        <div class="group">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <div>
+              <span class="font-bold text-slate-800">${asp.name[currentLang]}</span>
+              <span class="text-slate-400 text-[11px] ml-1 hidden sm:inline">(${asp.qualities[currentLang]})</span>
+            </div>
+            <span class="font-extrabold text-slate-900">${asp.overall}%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full smooth-transition" style="width: ${Math.max(asp.overall, 2)}%; background-color: ${asp.color};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. Top 5 & Bottom 5
+      document.getElementById('top5-container').innerHTML = top5Qualities.map(q => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${q.color}">
+          <span>★</span> ${q.name[currentLang]} <strong>${q.score}%</strong>
+        </span>
+      `).join('');
+
+      document.getElementById('bottom5-container').innerHTML = bottom5Qualities.map(q => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+          <span>■</span> ${q.name[currentLang]} <strong>${q.score}%</strong>
+        </span>
+      `).join('');
+
+      // 5. Strengths, Weaknesses, Development Cards
+      const cardsData = overviewCardsContent[currentLang];
+      document.getElementById('strengths-list').innerHTML = cardsData.strengths.map(item => `
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-500 mt-0.5 font-bold">&bull;</span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+      document.getElementById('weaknesses-list').innerHTML = cardsData.weaknesses.map(item => `
+        <li class="flex items-start gap-2">
+          <span class="text-amber-500 mt-0.5 font-bold">&bull;</span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+      document.getElementById('dev-list').innerHTML = cardsData.development.map(item => `
+        <li class="flex items-start gap-2">
+          <span class="text-blue-600 mt-0.5 font-bold">&bull;</span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2: THREE PERSONAS
+    // -------------------------------------------------------------------------
+    function renderPersonas() {
+      // 1. Three Persona Cards
+      const cardsContainer = document.getElementById('three-personas-cards');
+      cardsContainer.innerHTML = threePersonasData.map(p => `
+        <div class="glass-card rounded-2xl p-6 shadow-sm border-t-4 ${p.accent} flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${p.badgeColor}">
+                ${p.title[currentLang]}
+              </span>
+              <i data-lucide="${p.icon}" class="w-4 h-4 text-slate-500"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">${p.subtitle[currentLang]}</h3>
+            <div class="mt-2 mb-4 px-3 py-2 rounded-xl bg-white border border-slate-200/90 text-xs font-semibold text-slate-700">
+              ${p.blend[currentLang]}
+            </div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+              ${p.points[currentLang].map(pt => `
+                <li class="flex items-start gap-2">
+                  <span class="text-slate-400 font-bold mt-0.5">&bull;</span>
+                  <span>${pt}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `).join('');
+
+      // 2. Archetypes Split by Persona
+      const archSplitEl = document.getElementById('archetypes-split-container');
+      archSplitEl.innerHTML = archetypesData.map(a => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full ${a.bg}"></span>
+              ${a.name[currentLang]}
+            </span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div>
+              <div class="flex justify-between text-slate-600 mb-0.5">
+                <span>${i18n[currentLang].pUnderlying}</span>
+                <span class="font-bold text-indigo-700">${a.underlying}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full" style="width: ${a.underlying}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-600 mb-0.5">
+                <span>${i18n[currentLang].pEveryday}</span>
+                <span class="font-bold text-rose-700">${a.everyday}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-600 rounded-full" style="width: ${a.everyday}%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-slate-600 mb-0.5">
+                <span>${i18n[currentLang].pOverextended}</span>
+                <span class="font-bold text-amber-700">${a.overextended}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width: ${a.overextended}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 3. Aspects Split by Persona
+      const aspSplitEl = document.getElementById('aspects-split-container');
+      aspSplitEl.innerHTML = aspectsData.map(asp => `
+        <div class="pb-3 border-b border-slate-100 last:border-b-0 last:pb-0">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-xs mb-1.5">
+            <span class="font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${asp.color}"></span>
+              ${asp.name[currentLang]}
+            </span>
+            <div class="flex items-center gap-2 font-mono text-[11px]">
+              <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">U: ${asp.underlying}%</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">E: ${asp.everyday}%</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-bold">O: ${asp.overextended}%</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width: ${Math.max(asp.underlying, 1)}%"></div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-rose-600 rounded-full" style="width: ${Math.max(asp.everyday, 1)}%"></div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-500 rounded-full" style="width: ${Math.max(asp.overextended, 1)}%"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. Persona Shifts Highlight Grid
+      const shiftsEl = document.getElementById('persona-shifts-grid');
+      shiftsEl.innerHTML = personaShiftsInsights[currentLang].map(s => `
+        <div class="bg-white/10 rounded-xl p-4 border border-white/10">
+          <h4 class="font-bold text-amber-300 text-xs sm:text-sm mb-1.5">${s.title}</h4>
+          <p class="text-xs text-slate-200 leading-relaxed">${s.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 3: 24 QUALITIES OPPOSING POLARITY MATRIX
+    // -------------------------------------------------------------------------
+    function setQualityPersona(p) {
+      qualityPersona = p;
+      ['overall', 'underlying', 'everyday', 'overextended', 'compare'].forEach(key => {
+        const btn = document.getElementById(`q-btn-${key}`);
+        if (key === p) {
+          btn.className = key === 'compare'
+            ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm smooth-transition'
+            : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm smooth-transition';
+        } else {
+          btn.className = key === 'compare'
+            ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 smooth-transition'
+            : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 smooth-transition';
+        }
+      });
+      renderQualities();
+    }
+
+    function renderQualities() {
+      const container = document.getElementById('qualities-pairs-container');
+      const query = (document.getElementById('quality-search')?.value || '').toLowerCase().trim();
+      const filterMode = document.getElementById('quality-filter')?.value || 'all';
+
+      const filtered = qualitiesPairs.filter(pair => {
+        // Search filter
+        const hay = `${pair.left.en} ${pair.left.ms} ${pair.left.overEn} ${pair.left.overMs} ${pair.right.en} ${pair.right.ms} ${pair.right.overEn} ${pair.right.overMs}`.toLowerCase();
+        if (query && !hay.includes(query)) return false;
+
+        // Category filter
+        if (filterMode === 'shifts' && !pair.majorShift) return false;
+        if (filterMode === 'overextended' && pair.left.overextended < 70 && pair.right.overextended < 70) return false;
+
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center text-slate-500 text-sm">
+            ${currentLang === 'ms' ? 'Tiada kualiti yang sepadan dengan carian anda.' : 'No qualities match your current filter.'}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(pair => {
+        const isOver = qualityPersona === 'overextended';
+        const leftLabel = isOver
+          ? (currentLang === 'ms' ? pair.left.overMs : pair.left.overEn)
+          : (currentLang === 'ms' ? `${pair.left.ms} (${pair.left.en})` : pair.left.en);
+
+        const rightLabel = isOver
+          ? (currentLang === 'ms' ? pair.right.overMs : pair.right.overEn)
+          : (currentLang === 'ms' ? `${pair.right.ms} (${pair.right.en})` : pair.right.en);
+
+        const leftDesc = currentLang === 'ms' ? pair.left.descMs : pair.left.descEn;
+        const rightDesc = currentLang === 'ms' ? pair.right.descMs : pair.right.descEn;
+
+        // Shift badge if major shift exists
+        const shiftBadge = pair.majorShift
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+               ${currentLang === 'ms' ? 'Peralihan Ketara' : 'Major Shift'}
+             </span>`
+          : '';
+
+        if (qualityPersona === 'compare') {
+          // 3-persona stacked comparison view
+          return `
+            <div class="glass-card rounded-2xl p-4 sm:p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-400">#${pair.id}</span>
+                ${shiftBadge}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <!-- Left Quality Info -->
+                <div class="md:col-span-3 text-left">
+                  <div class="font-bold text-sm" style="color: ${pair.left.color}">${leftLabel}</div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${leftDesc}</p>
+                  <div class="text-[11px] font-semibold text-amber-700 mt-1">
+                    ${currentLang === 'ms' ? 'Terlampau:' : 'Overextended:'} ${pair.left.overMs} (${pair.left.overextended}%)
+                  </div>
+                </div>
+
+                <!-- Center 3-Persona Opposing Bars -->
+                <div class="md:col-span-6 space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                  ${['underlying', 'everyday', 'overextended'].map(pKey => {
+                    const pTag = pKey === 'underlying' ? (currentLang === 'ms' ? 'Tersirat' : 'Underlying')
+                      : pKey === 'everyday' ? (currentLang === 'ms' ? 'Harian' : 'Everyday')
+                      : (currentLang === 'ms' ? 'Terlampau' : 'Overextended');
+                    const lVal = pair.left[pKey];
+                    const rVal = pair.right[pKey];
+                    return `
+                      <div>
+                        <div class="flex justify-between text-[11px] font-bold mb-0.5">
+                          <span style="color: ${pair.left.color}">${lVal}%</span>
+                          <span class="text-slate-500 uppercase tracking-wider text-[10px]">${pTag}</span>
+                          <span style="color: ${pair.right.color}">${rVal}%</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1 items-center">
+                          <div class="w-full h-2 bg-slate-200 rounded-l-full flex justify-end overflow-hidden">
+                            <div class="h-full rounded-l-full" style="width: ${Math.max(lVal, 2)}%; background-color: ${pair.left.color}"></div>
+                          </div>
+                          <div class="w-full h-2 bg-slate-200 rounded-r-full flex justify-start overflow-hidden">
+                            <div class="h-full rounded-r-full" style="width: ${Math.max(rVal, 2)}%; background-color: ${pair.right.color}"></div>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Right Quality Info -->
+                <div class="md:col-span-3 md:text-right">
+                  <div class="font-bold text-sm" style="color: ${pair.right.color}">${rightLabel}</div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${rightDesc}</p>
+                  <div class="text-[11px] font-semibold text-amber-700 mt-1">
+                    ${currentLang === 'ms' ? 'Terlampau:' : 'Overextended:'} ${pair.right.overMs} (${pair.right.overextended}%)
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Single Persona Lens View (Overall / Underlying / Everyday / Overextended)
+        const leftScore = pair.left[qualityPersona];
+        const rightScore = pair.right[qualityPersona];
+
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 shadow-sm hover:border-slate-300 smooth-transition">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <!-- Left Pole -->
+              <div class="md:col-span-3 flex md:block items-center justify-between">
+                <div>
+                  <div class="font-bold text-sm" style="color: ${pair.left.color}">${leftLabel}</div>
+                  <p class="text-xs text-slate-500 mt-0.5">${leftDesc}</p>
+                </div>
+                <span class="md:hidden text-sm font-extrabold text-slate-900 ml-2">${leftScore}%</span>
+              </div>
+
+              <!-- Opposing Butterfly Bar -->
+              <div class="md:col-span-6">
+                <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-900">${leftScore}%</span>
+                  ${shiftBadge}
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-900">${rightScore}%</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 items-center bg-slate-100 p-1.5 rounded-xl border border-slate-200/70">
+                  <!-- Left grows right-to-left -->
+                  <div class="w-full h-3.5 bg-white rounded-l-lg flex justify-end overflow-hidden">
+                    <div class="h-full rounded-l-lg smooth-transition" style="width: ${Math.max(leftScore, 2)}%; background-color: ${pair.left.color};"></div>
+                  </div>
+                  <!-- Right grows left-to-right -->
+                  <div class="w-full h-3.5 bg-white rounded-r-lg flex justify-start overflow-hidden">
+                    <div class="h-full rounded-r-lg smooth-transition" style="width: ${Math.max(rightScore, 2)}%; background-color: ${pair.right.color};"></div>
+                  </div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1 px-1">
+                  <span>100%</span>
+                  <span>50%</span>
+                  <span>0%</span>
+                  <span>50%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+
+              <!-- Right Pole -->
+              <div class="md:col-span-3 flex md:block items-center justify-between md:text-right">
+                <div>
+                  <div class="font-bold text-sm" style="color: ${pair.right.color}">${rightLabel}</div>
+                  <p class="text-xs text-slate-500 mt-0.5">${rightDesc}</p>
+                </div>
+                <span class="md:hidden text-sm font-extrabold text-slate-900 ml-2">${rightScore}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 4: COMMUNICATION & TEAMWORK
+    // -------------------------------------------------------------------------
+    function renderTeamwork() {
+      const td = teamworkData[currentLang];
+
+      const renderList = (elId, items, bulletColor) => {
+        document.getElementById(elId).innerHTML = items.map(txt => `
+          <li class="flex items-start gap-2.5">
+            <span class="${bulletColor} font-bold mt-0.5">&bull;</span>
+            <span>${txt}</span>
+          </li>
+        `).join('');
+      };
+
+      renderList('comm-give-list', td.commGive, 'text-indigo-600');
+      renderList('comm-receive-list', td.commReceive, 'text-emerald-600');
+      renderList('comm-irritate-list', td.commIrritate, 'text-rose-600');
+      renderList('comm-improve-list', td.commImprove, 'text-amber-600');
+      renderList('team-eff-list', td.teamEff, 'text-emerald-600');
+      renderList('team-blind-list', td.teamBlind, 'text-rose-600');
+      renderList('team-action-list', td.teamAction, 'text-blue-600');
+    }
+
+    // =========================================================================
+    // INITIALIZE APPLICATION ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('ms');
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
