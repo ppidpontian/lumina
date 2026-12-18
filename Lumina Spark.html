@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Spark Dashboard — Mohd Faiz Bin Rohani</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Lumina Color Gradients */
+        .lumina-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #22c55e 25%, #eab308 50%, #f97316 75%, #ef4444 100%);
+        }
+        .tab-active {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded-full lumina-gradient flex items-center justify-center text-white font-bold text-sm">L</div>
+            <div>
+                <h1 class="font-bold text-sm leading-tight">Lumina Spark</h1>
+                <p class="text-[11px] text-slate-500">Mohd Faiz Bin Rohani</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 border border-slate-200 flex items-center gap-1">
+                <span id="lang-badge-mobile">BM / EN</span>
+            </button>
+            <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-slate-100 text-slate-700">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-in-out flex flex-col h-screen sticky top-0">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl lumina-gradient flex items-center justify-center text-white font-extrabold text-lg shadow-sm">L</div>
+                <div>
+                    <h1 class="font-bold text-slate-900 leading-tight">Lumina Spark</h1>
+                    <p class="text-xs text-slate-500" data-i18n="sidebar_subtitle">Potret Personaliti (34 M/S)</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar()" class="lg:hidden p-1 text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Profile Pill -->
+        <div class="mx-4 mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <p class="text-xs font-semibold text-slate-900">Mohd Faiz Bin Rohani</p>
+            <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="facilitator">Difasilitasi oleh: Simon Kay</p>
+            <div class="mt-2 flex items-center justify-between">
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-red-100 text-red-700">Red 95%</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Blue 87%</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">Green 38%</span>
+                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700">Yellow 37%</span>
+            </div>
+        </div>
+
+        <!-- Language Switcher (Desktop) -->
+        <div class="px-4 mt-3">
+            <div class="flex rounded-xl bg-slate-100 p-1">
+                <button id="btn-bm" onclick="setLanguage('bm')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all">Bahasa Melayu</button>
+                <button id="btn-en" onclick="setLanguage('en')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition-all">English</button>
+            </div>
+        </div>
+
+        <!-- Nav Links -->
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1 mt-2" id="nav-links">
+            <!-- Populated by JS -->
+        </nav>
+
+        <div class="p-4 border-t border-slate-100 text-[11px] text-slate-400">
+            <p>Kay Coaching & Consulting</p>
+            <p>© 2026 Lumina Learning Ltd</p>
+        </div>
+    </aside>
+
+    <!-- Overlay for Mobile Sidebar -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+        <!-- Top Bar Info -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-1.5">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span id="page-indicator">Muka Surat 1–5</span>
+                </div>
+                <h2 id="section-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Ringkasan Eksekutif & Pengenalan</h2>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="prevSection()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span data-i18n="btn_prev">Sebelum</span>
+                </button>
+                <button onclick="nextSection()" class="px-3 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+                    <span data-i18n="btn_next">Seterusnya</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Section Content -->
+        <div id="content-area" class="fade-in space-y-6">
+            <!-- Rendered by JS -->
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // DATA & TRANSLATIONS (BM / EN)
+        // ==========================================
+        let currentLang = 'bm';
+        let currentSectionIndex = 0;
+        let radarChartInstance = null;
+        let archetypeChartInstance = null;
+        let personaChartInstance = null;
+
+        const uiText = {
+            bm: {
+                sidebar_subtitle: "Potret Personaliti (34 M/S)",
+                facilitator: "Difasilitasi oleh: Simon Kay",
+                btn_prev: "Sebelum",
+                btn_next: "Seterusnya",
+                page_label: "Muka Surat"
+            },
+            en: {
+                sidebar_subtitle: "Personality Portrait (34 Pages)",
+                facilitator: "Facilitated by: Simon Kay",
+                btn_prev: "Previous",
+                btn_next: "Next",
+                page_label: "Page"
+            }
+        };
+
+        const sections = [
+            {
+                id: 'overview',
+                pages: '1 – 5',
+                icon: 'home',
+                bm: { nav: 'Pengenalan & Selamat Datang', title: 'Ringkasan Eksekutif & Pengenalan' },
+                en: { nav: 'Welcome & Introduction', title: 'Executive Overview & Introduction' }
+            },
+            {
+                id: 'principles',
+                pages: '6 – 7',
+                icon: 'compass',
+                bm: { nav: '4 Prinsip & 4 Ketangkasan', title: 'Empat Prinsip & Empat Ketangkasan' },
+                en: { nav: '4 Principles & 4 Agilities', title: 'Four Principles & Four Agilities' }
+            },
+            {
+                id: 'innerspark',
+                pages: '8 – 10',
+                icon: 'sparkles',
+                bm: { nav: 'Percikan Dalaman Anda', title: 'Percikan Dalaman (Inner Spark)' },
+                en: { nav: 'Your Inner Spark', title: 'Your Inner Spark' }
+            },
+            {
+                id: 'mandala',
+                pages: '11 – 13',
+                icon: 'pie-chart',
+                bm: { nav: 'Mandala Spark & Kualiti', title: 'Mandala Spark & 8 Aspek Utama' },
+                en: { nav: 'Spark & Qualities Mandala', title: 'Spark Mandala & 8 Aspects' }
+            },
+            {
+                id: 'strengths',
+                pages: '14 – 15',
+                icon: 'zap',
+                bm: { nav: 'Kekuatan, Kelemahan & Arketip', title: 'Kekuatan, Kelemahan & Bar Arketip' },
+                en: { nav: 'Strengths, Weaknesses & Archetypes', title: 'Strengths, Weaknesses & Archetype Bars' }
+            },
+            {
+                id: 'qualities24',
+                pages: '16',
+                icon: 'bar-chart-2',
+                bm: { nav: '24 Kualiti Terperinci', title: '24 Kualiti Anda Secara Terperinci' },
+                en: { nav: '24 Qualities in Detail', title: 'Your 24 Qualities in Detail' }
+            },
+            {
+                id: 'personas',
+                pages: '17 – 21',
+                icon: 'users',
+                bm: { nav: 'Tiga Persona Anda', title: 'Tiga Persona: Teras, Harian & Terlebih Guna' },
+                en: { nav: 'Your Three Personas', title: 'Three Personas: Underlying, Everyday & Overextended' }
+            },
+            {
+                id: 'personaQualities',
+                pages: '22 – 25',
+                icon: 'layers',
+                bm: { nav: 'Perbandingan 24 Kualiti Persona', title: 'Perbandingan Skor Mengikut Persona' },
+                en: { nav: 'Persona Qualities Comparison', title: '24 Qualities Split by Persona' }
+            },
+            {
+                id: 'communication',
+                pages: '26 – 27',
+                icon: 'message-square',
+                bm: { nav: 'Keutamaan Komunikasi', title: 'Keutamaan Komunikasi Anda' },
+                en: { nav: 'Communication Preferences', title: 'Your Communication Preferences' }
+            },
+            {
+                id: 'teamwork',
+                pages: '28 – 29',
+                icon: 'award',
+                bm: { nav: 'Pasukan Berprestasi Tinggi', title: 'Membina Pasukan Berprestasi Tinggi' },
+                en: { nav: 'High Performing Teams', title: 'Creating a High Performing Team' }
+            },
+            {
+                id: 'definitions',
+                pages: '30 – 34',
+                icon: 'book-open',
+                bm: { nav: 'Definisi Kualiti & Emosi', title: 'Definisi Kualiti, Emosi & Perhubungan' },
+                en: { nav: 'Quality & Emotion Definitions', title: 'Definitions & Contact Details' }
+            }
+        ];
+
+        // 24 Qualities Complete Dataset (Pages 16, 22, 23, 24, 25)
+        const qualitiesData = [
+            { left: 'Intimate', leftBM: 'Rapat / Mendalam', right: 'Takes Charge', rightBM: 'Mengambil Alih', overallL: 28, overallR: 72, uL: 30, uR: 90, eL: 34, eR: 73, oL: 41, oR: 41 },
+            { left: 'Accommodating', leftBM: 'Bertolak Ansur', right: 'Tough', rightBM: 'Tegas / Kental', overallL: 73, overallR: 60, uL: 94, uR: 21, eL: 46, eR: 98, oL: 50, oR: 37 },
+            { left: 'Collaborative', leftBM: 'Kolaboratif', right: 'Competitive', rightBM: 'Kompetitif', overallL: 96, overallR: 22, uL: 98, uR: 45, eL: 97, eR: 26, oL: 51, oR: 17 },
+            { left: 'Empathetic', leftBM: 'Empati', right: 'Logical', rightBM: 'Logik', overallL: 81, overallR: 91, uL: 88, uR: 99, eL: 95, eR: 79, oL: 36, oR: 38 },
+            { left: 'Adaptable', leftBM: 'Mudah Menyesuaikan Diri', right: 'Purposeful', rightBM: 'Bertujuan', overallL: 1, overallR: 88, uL: 63, uR: 98, eL: 1, eR: 54, oL: 1, oR: 73 },
+            { left: 'Flexible', leftBM: 'Fleksibel', right: 'Structured', rightBM: 'Berstruktur', overallL: 1, overallR: 72, uL: 1, uR: 60, eL: 7, eR: 89, oL: 3, oR: 44 },
+            { left: 'Spontaneous', leftBM: 'Spontan', right: 'Reliable', rightBM: 'Boleh Dipercayai', overallL: 1, overallR: 94, uL: 17, uR: 96, eL: 1, eR: 85, oL: 9, oR: 71 },
+            { left: 'Conceptual', leftBM: 'Konseptual', right: 'Practical', rightBM: 'Praktikal', overallL: 52, overallR: 42, uL: 39, uR: 24, eL: 91, eR: 89, oL: 20, oR: 10 },
+            { left: 'Imaginative', leftBM: 'Imaginatif', right: 'Evidence-Based', rightBM: 'Berasaskan Bukti', overallL: 70, overallR: 62, uL: 97, uR: 26, eL: 59, eR: 45, oL: 23, oR: 81 },
+            { left: 'Radical', leftBM: 'Radikal', right: 'Cautious', rightBM: 'Berhati-hati', overallL: 47, overallR: 72, uL: 97, uR: 68, eL: 10, eR: 49, oL: 23, oR: 84 },
+            { left: 'Sociable', leftBM: 'Peramah / Sosial', right: 'Observing', rightBM: 'Pemerhati', overallL: 84, overallR: 91, uL: 99, uR: 100, eL: 85, eR: 96, oL: 23, oR: 30 },
+            { left: 'Demonstrative', leftBM: 'Demonstratif', right: 'Measured', rightBM: 'Terukur / Terkawal', overallL: 91, overallR: 35, uL: 97, uR: 24, eL: 88, eR: 84, oL: 57, oR: 21 }
+        ];
+
+        // ==========================================
+        // NAVIGATION & LANGUAGE LOGIC
+        // ==========================================
+        function setLanguage(lang) {
+            currentLang = lang;
+            const btnBM = document.getElementById('btn-bm');
+            const btnEN = document.getElementById('btn-en');
+            if (lang === 'bm') {
+                btnBM.className = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all";
+                btnEN.className = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition-all";
+            } else {
+                btnEN.className = "flex-1 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all";
+                btnBM.className = "flex-1 py-1.5 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition-all";
+            }
+            document.getElementById('lang-badge-mobile').innerText = lang === 'bm' ? 'BM ✓' : 'EN ✓';
+            updateStaticLabels();
+            renderSidebar();
+            renderContent();
+        }
+
+        function toggleLanguage() {
+            setLanguage(currentLang === 'bm' ? 'en' : 'bm');
+        }
+
+        function updateStaticLabels() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (uiText[currentLang][key]) {
+                    el.innerText = uiText[currentLang][key];
+                }
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function selectSection(index) {
+            currentSectionIndex = index;
+            renderSidebar();
+            renderContent();
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-overlay').classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prevSection() {
+            if (currentSectionIndex > 0) selectSection(currentSectionIndex - 1);
+        }
+
+        function nextSection() {
+            if (currentSectionIndex < sections.length - 1) selectSection(currentSectionIndex + 1);
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('nav-links');
+            nav.innerHTML = sections.map((sec, idx) => {
+                const active = idx === currentSectionIndex;
+                return `
+                    <button onclick="selectSection(${idx})" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-xs font-medium transition-all ${active ? 'tab-active shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="${sec.icon}" class="w-4 h-4 shrink-0"></i>
+                            <span class="truncate">${sec[currentLang].nav}</span>
+                        </div>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${sec.pages}</span>
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // SECTION RENDERERS
+        // ==========================================
+        function renderContent() {
+            const sec = sections[currentSectionIndex];
+            document.getElementById('page-indicator').innerText = `${uiText[currentLang].page_label} ${sec.pages}`;
+            document.getElementById('section-title').innerText = sec[currentLang].title;
+
+            const container = document.getElementById('content-area');
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // trigger reflow
+            container.classList.add('fade-in');
+
+            // Destroy old charts if any
+            if (radarChartInstance) { radarChartInstance.destroy(); radarChartInstance = null; }
+            if (archetypeChartInstance) { archetypeChartInstance.destroy(); archetypeChartInstance = null; }
+            if (personaChartInstance) { personaChartInstance.destroy(); personaChartInstance = null; }
+
+            switch(sec.id) {
+                case 'overview': container.innerHTML = getOverviewHTML(); break;
+                case 'principles': container.innerHTML = getPrinciplesHTML(); break;
+                case 'innerspark': container.innerHTML = getInnerSparkHTML(); break;
+                case 'mandala': container.innerHTML = getMandalaHTML(); initRadarChart(); break;
+                case 'strengths': container.innerHTML = getStrengthsHTML(); initArchetypeChart(); break;
+                case 'qualities24': container.innerHTML = getQualities24HTML(); break;
+                case 'personas': container.innerHTML = getPersonasHTML(); initPersonaChart(); break;
+                case 'personaQualities': container.innerHTML = getPersonaQualitiesHTML(); break;
+                case 'communication': container.innerHTML = getCommunicationHTML(); break;
+                case 'teamwork': container.innerHTML = getTeamworkHTML(); break;
+                case 'definitions': container.innerHTML = getDefinitionsHTML(); break;
+            }
+            lucide.createIcons();
+        }
+
+        function getOverviewHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <!-- Hero Card -->
+                <div class="rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg" style="background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #7f1d1d 100%);">
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-semibold mb-3">
+                            ${isBM ? 'Potret Pembangunan Diri yang Menginspirasi & Praktikal' : 'Inspirational & Practical Personal Development'}
+                        </span>
+                        <h3 class="text-2xl sm:text-4xl font-extrabold mb-2">Mohd Faiz Bin Rohani</h3>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            ${isBM 
+                                ? 'Selamat datang ke Potret Lumina Spark anda. Penilaian psikometrik peribadi ini membantu anda meneroka personaliti unik, meningkatkan kesedaran diri, dan menyesuaikan tingkah laku untuk hubungan profesional dan kerja berpasukan yang lebih cemerlang.'
+                                : 'Welcome to your Lumina Spark Portrait. This personalised psychometric assessment supports you in exploring your unique personality, raising self-awareness, and adapting behaviours to improve personal and professional relationships.'}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 4 Archetype Quick KPIs -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-red-600 uppercase">${isBM ? 'Merah (Red)' : 'Red'}</span>
+                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                        </div>
+                        <p class="text-3xl font-extrabold text-slate-900">95%</p>
+                        <p class="text-xs text-slate-500 mt-1">${isBM ? 'Dominan / Berfokuskan Hasil' : 'Dominant / Outcome Focused'}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-blue-600 uppercase">${isBM ? 'Biru (Blue)' : 'Blue'}</span>
+                            <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+                        </div>
+                        <p class="text-3xl font-extrabold text-slate-900">87%</p>
+                        <p class="text-xs text-slate-500 mt-1">${isBM ? 'Disiplin & Berasaskan Bukti' : 'Disciplined & Evidence-Based'}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-green-600 uppercase">${isBM ? 'Hijau (Green)' : 'Green'}</span>
+                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                        </div>
+                        <p class="text-3xl font-extrabold text-slate-900">38%</p>
+                        <p class="text-xs text-slate-500 mt-1">${isBM ? 'Kolaboratif & Empati' : 'Collaborative & Empathetic'}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-amber-500 uppercase">${isBM ? 'Kuning (Yellow)' : 'Yellow'}</span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        </div>
+                        <p class="text-3xl font-extrabold text-slate-900">37%</p>
+                        <p class="text-xs text-slate-500 mt-1">${isBM ? 'Gambaran Besar & Sosial' : 'Big Picture & Sociable'}</p>
+                    </div>
+                </div>
+
+                <!-- Viktor Frankl Quote + Intro Card -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-amber-50 border border-amber-200/70 rounded-2xl p-6 flex flex-col justify-center">
+                        <i data-lucide="quote" class="w-8 h-8 text-amber-500 mb-3"></i>
+                        <p class="text-slate-800 italic font-medium text-base sm:text-lg leading-relaxed">
+                            ${isBM 
+                                ? '"Di antara rangsangan dan tindak balas terdapat satu ruang. Di dalam ruang itulah terletak kuasa kita untuk memilih tindak balas kita. Di dalam tindak balas kita terletaknya pertumbuhan dan kebebasan kita."'
+                                : '"Between stimulus and response there is a space. In that space is our power to choose our response. In our response lies our growth and our freedom."'}
+                        </p>
+                        <p class="text-amber-700 font-bold text-sm mt-4">— Viktor Frankl</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                        <h4 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+                            ${isBM ? 'Peraturan Asas (Minda yang Tepat)' : 'Getting into the Right Frame of Mind'}
+                        </h4>
+                        <ul class="space-y-2.5 text-sm text-slate-600">
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-500 font-bold">•</span>
+                                <span>${isBM ? 'Maklumat ini adalah sulit sepenuhnya—bertujuan membantu pembangunan diri anda.' : 'This is completely confidential information solely to help you develop.'}</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-500 font-bold">•</span>
+                                <span>${isBM ? 'Bersikap terbuka terhadap maklum balas untuk membuat perubahan positif.' : 'Be open to the feedback to help you make positive changes.'}</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-500 font-bold">•</span>
+                                <span>${isBM ? 'Tiada satu pun kualiti yang lebih penting daripada yang lain; setiap aspek adalah kekuatan mengikut situasi.' : 'No one quality is more important than another; each aspect can be a crucial strength depending on the situation.'}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getPrinciplesHTML() {
+            const isBM = currentLang === 'bm';
+            const principles = isBM ? [
+                { num: '1', title: 'Mencipta Hasil Bersama', desc: 'Bekerjasama secara bertujuan dengan orang lain ke arah matlamat bersama.', color: 'bg-red-500' },
+                { num: '2', title: 'Membina Hubungan', desc: 'Menyelaras tingkah laku sendiri (menaikkan/menurunkan) serta membaca konteks.', color: 'bg-orange-500' },
+                { num: '3', title: 'Menghargai Kepelbagaian', desc: 'Menyedari cara orang lain yang berbeza; mendengar dan mengesahkan perspektif mereka.', color: 'bg-amber-500' },
+                { num: '4', title: 'Pengetahuan Diri', desc: 'Menyedari 4 warna, 8 aspek, 24 kualiti, dan pencetus tingkah laku Terlebih Guna.', color: 'bg-yellow-500' }
+            ] : [
+                { num: '1', title: 'Co-Creating Results', desc: 'Collaborating purposefully with others on shared goals.', color: 'bg-red-500' },
+                { num: '2', title: 'Building Rapport', desc: 'Tuning up and down our own behaviours and reading the context to adapt.', color: 'bg-orange-500' },
+                { num: '3', title: 'Valuing Diversity', desc: 'Noticing other people’s different ways of being; listening and validating perspectives.', color: 'bg-amber-500' },
+                { num: '4', title: 'Self Knowledge', desc: 'Conscious of natural preferences, 4 colours, 8 aspects, 24 qualities, and Overextended triggers.', color: 'bg-yellow-500' }
+            ];
+
+            const agilities = isBM ? [
+                { title: 'Mengambil Tindakan Bermakna', desc: 'Mengarahkan tingkah laku kita ke arah matlamat dan nilai kita.' },
+                { title: 'Mengurus Emosi', desc: 'Mengurus tindak balas emosi agar sesuai dengan konteks yang diberikan.' },
+                { title: 'Menyedari Orang Lain', desc: 'Memberi perhatian kepada emosi orang lain dan membina hubungan.' },
+                { title: 'Sedar Diri', desc: 'Menyedari perasaan, dialog dalaman (self-talk), dan reaksi di bawah tekanan.' }
+            ] : [
+                { title: 'Taking Meaningful Action', desc: 'Directing our behaviour towards our goals and values.' },
+                { title: 'Managing Emotions', desc: 'Adapting our emotional response to suit the given context.' },
+                { title: 'Being Aware of Others', desc: 'Noticing other people’s emotions and tuning behaviour to build rapport.' },
+                { title: 'Being Self-Aware', desc: 'Noticing our feelings, self-talk, emotional qualities & reactors under pressure.' }
+            ];
+
+            return `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i data-lucide="triangle" class="w-5 h-5 text-orange-500"></i>
+                            ${isBM ? '4 Prinsip Lumina Learning (M/S 6)' : 'Lumina Learning 4 Principles (Page 6)'}
+                        </h3>
+                        <div class="space-y-3">
+                            ${principles.map(p => `
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                    <span class="w-7 h-7 rounded-lg ${p.color} text-white font-bold text-xs flex items-center justify-center shrink-0">${p.num}</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-900">${p.title}</h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">${p.desc}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <i data-lucide="activity" class="w-5 h-5 text-sky-500"></i>
+                            ${isBM ? '4 Ketangkasan Lumina Learning (M/S 7)' : 'Lumina Learning 4 Agilities (Page 7)'}
+                        </h3>
+                        <div class="space-y-3">
+                            ${agilities.map((a, i) => `
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-sky-50/50 border border-sky-100">
+                                    <span class="w-7 h-7 rounded-lg bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">${i+1}</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-900">${a.title}</h4>
+                                        <p class="text-xs text-slate-600 mt-0.5">${a.desc}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getInnerSparkHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="heart-handshake" class="w-5 h-5 text-emerald-500"></i>
+                            ${isBM ? 'Kolaborasi & Kepercayaan (M/S 8–9)' : 'Collaboration & Trust (Pages 8–9)'}
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ${isBM 
+                                ? 'Anda sangat menikmati bekerja secara kolaboratif dan menyokong rakan sekerja untuk berkembang tanpa mengganggu autonomi mereka. Walaupun merendah diri, anda suka mengiktiraf sumbangan orang lain dan berfikir secara "menang-menang" (win-win).'
+                                : 'You greatly enjoy working collaboratively and supporting people to flourish without interfering with their autonomy. Although modest yourself, you love acknowledging others’ achievements and thinking "win-win".'}
+                        </p>
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                            <strong>${isBM ? 'Peringatan:' : 'Watch out:'}</strong> 
+                            ${isBM 
+                                ? 'Peka jika kepercayaan anda tidak dibalas; rakan yang kompetitif mungkin menganggapnya naif. Jangan terlalu merendah diri apabila menerima pujian.'
+                                : 'Be aware where your trusting approach is not reciprocated; competitive colleagues may judge it as naive. Do not be too modest when accepting praise.'}
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="moon" class="w-5 h-5 text-indigo-500"></i>
+                            ${isBM ? 'Keseimbangan Ekstrovert & Introvert (M/S 9)' : 'Inner World & Energy Balance (Page 9)'}
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ${isBM 
+                                ? 'Selepas berinteraksi dalam kumpulan besar, anda memerlukan masa bersendirian untuk mengumpul fikiran dan mengelakkan "groupthink". Di rumah, anda perlukan masa untuk "decompress" sebelum tidur.'
+                                : 'After interacting with a large group, you desire time alone to collect your thoughts and avoid "groupthink". At home, you need a few hours to "decompress" before sleeping.'}
+                        </p>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ${isBM 
+                                ? 'Kerana anda berfikir dahulu sebelum bercakap dalam kumpulan, kata-kata anda dianggap sangat bernilai dan berat.'
+                                : 'Because you take time to think before you speak in a group context, your words when shared are seen to hold more weight.'}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="message-circle" class="w-5 h-5 text-blue-500"></i>
+                            ${isBM ? 'Komunikasi (M/S 10)' : 'Communication (Page 10)'}
+                        </h3>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li>• ${isBM ? 'Fokus perbincangan hanya pada projek; elak menyimpang.' : 'Prefer to focus discussions only on the project; avoid tangents.'}</li>
+                            <li>• ${isBM ? 'Suka berbual dengan orang baharu & menyatukan kumpulan sosial.' : 'Relish talking to new people and uniting old and new groups.'}</li>
+                            <li>• ${isBM ? 'Memudahkan kumpulan meluahkan idea sambil tetap berterus terang.' : 'Facilitate the group in expressing ideas while remaining frank.'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="briefcase" class="w-5 h-5 text-red-500"></i>
+                            ${isBM ? 'Kepimpinan & Komitmen (M/S 10)' : 'Leadership & Commitments (Page 10)'}
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ${isBM 
+                                ? 'Sebagai pemimpin, anda memastikan semua orang bertanggungjawab atas komitmen mereka. Anda memandang serius pengurusan masa dan pasukan boleh bergantung kepada anda untuk menyiapkan projek mengikut jadual.'
+                                : 'As a leader, you hold people accountable for their commitments. You take time management seriously and your team relies on you to keep projects on schedule for delivery.'}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getMandalaHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="grid lg:grid-cols-5 gap-6">
+                    <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">${isBM ? 'Mandala 8 Aspek Anda (M/S 12)' : 'Your 8-Aspect Spark Mandala (Page 12)'}</h3>
+                        <p class="text-xs text-slate-500 mb-4">${isBM ? 'Visualisasi radar interaktif bagi peratusan lapan aspek tingkah laku anda.' : 'Interactive radar chart of your eight behavioural aspect scores.'}</p>
+                        <div class="h-80 w-full flex items-center justify-center">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 mb-3">${isBM ? 'Skor 8 Aspek (M/S 15)' : '8 Aspect Scores (Page 15)'}</h3>
+                            <div class="space-y-3 text-xs">
+                                ${[
+                                    { n: isBM ? 'Berfokuskan Orang (People Focused)' : 'People Focused', s: 92, c: 'bg-green-500' },
+                                    { n: isBM ? 'Dipacu Disiplin (Discipline Driven)' : 'Discipline Driven', s: 92, c: 'bg-purple-600' },
+                                    { n: isBM ? 'Ekstrovert (Extraverted)' : 'Extraverted', s: 86, c: 'bg-orange-500' },
+                                    { n: isBM ? 'Berfokuskan Hasil (Outcome Focused)' : 'Outcome Focused', s: 68, c: 'bg-red-500' },
+                                    { n: isBM ? 'Realistik (Down to Earth)' : 'Down to Earth', s: 64, c: 'bg-blue-600' },
+                                    { n: isBM ? 'Pemikiran Gambaran Besar (Big Picture)' : 'Big Picture Thinking', s: 59, c: 'bg-yellow-400' },
+                                    { n: isBM ? 'Introvert (Introverted)' : 'Introverted', s: 59, c: 'bg-teal-500' },
+                                    { n: isBM ? 'Dipacu Inspirasi (Inspiration Driven)' : 'Inspiration Driven', s: 1, c: 'bg-lime-500' }
+                                ].map(item => `
+                                    <div>
+                                        <div class="flex justify-between font-semibold mb-1">
+                                            <span class="text-slate-700">${item.n}</span>
+                                            <span class="text-slate-900">${item.s}%</span>
+                                        </div>
+                                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full ${item.c} rounded-full" style="width:${item.s}%"></div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100">
+                            ${isBM ? 'Simbol Mandala bermaksud "bulatan" dalam bahasa Sanskrit.' : 'The word "mandala" means "circle" in Sanskrit.'}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initRadarChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            const isBM = currentLang === 'bm';
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: isBM 
+                        ? ['Berfokuskan Orang', 'Inspirasi', 'Gambaran Besar', 'Ekstrovert', 'Berfokuskan Hasil', 'Disiplin', 'Realistik', 'Introvert']
+                        : ['People Focused', 'Inspiration Driven', 'Big Picture', 'Extraverted', 'Outcome Focused', 'Discipline Driven', 'Down to Earth', 'Introverted'],
+                    datasets: [{
+                        label: isBM ? 'Skor Keseluruhan (%)' : 'Overall Score (%)',
+                        data: [92, 1, 59, 86, 68, 92, 64, 59],
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: '#ef4444',
+                        pointBackgroundColor: ['#22c55e', '#84cc16', '#eab308', '#f97316', '#ef4444', '#9333ea', '#2563eb', '#14b8a6'],
+                        pointRadius: 5,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0, max: 100,
+                            ticks: { stepSize: 25, font: { size: 10 } }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function getStrengthsHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
+                    <h3 class="text-base font-bold text-slate-900 mb-3">${isBM ? 'Bar 4 Arketip (M/S 15)' : 'Your Four Archetype Bars (Page 15)'}</h3>
+                    <div class="h-56 w-full"><canvas id="archetypeChart"></canvas></div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5">
+                        <h4 class="font-bold text-emerald-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="thumbs-up" class="w-4 h-4"></i>
+                            ${isBM ? 'Kekuatan Semula Jadi' : 'Natural Strengths'}
+                        </h4>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-emerald-950/80">
+                            <li>• ${isBM ? 'Mempertimbangkan kesan kata-kata dengan teliti sebelum bercakap.' : 'Considers the impact of words carefully before speaking.'}</li>
+                            <li>• ${isBM ? 'Pemain pasukan hebat yang menyokong kerja berpasukan.' : 'Great team-player advocating teamwork to hit targets.'}</li>
+                            <li>• ${isBM ? 'Mahir memulakan perbualan dengan orang baharu.' : 'Good at initiating conversations with new people.'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-5">
+                        <h4 class="font-bold text-rose-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                            ${isBM ? 'Kemungkinan Kelemahan' : 'Possible Weaknesses'}
+                        </h4>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-rose-950/80">
+                            <li>• ${isBM ? 'Keengganan menerima perubahan menyebabkan idea baik ditolak.' : 'Reluctance to accept change may dismiss good ideas.'}</li>
+                            <li>• ${isBM ? 'Terlalu tenggelam dalam data sehingga hilang pandangan gambaran besar.' : 'Can get swamped with data and lose sight of the bigger goal.'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-5">
+                        <h4 class="font-bold text-sky-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                            ${isBM ? 'Cadangan Pembangunan' : 'Development Tips'}
+                        </h4>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-sky-950/80">
+                            <li>• ${isBM ? 'Buat keputusan spontan sekali-sekala.' : 'Make a spontaneous decision every now and again.'}</li>
+                            <li>• ${isBM ? 'Atasi kekangan birokrasi (red tape) jika perlu untuk mencapai matlamat.' : 'Work around bureaucratic red tape when it blocks goals.'}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initArchetypeChart() {
+            const ctx = document.getElementById('archetypeChart').getContext('2d');
+            archetypeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Red (Outcome)', 'Blue (Disciplined)', 'Green (People)', 'Yellow (Big Picture)'],
+                    datasets: [{
+                        data: [95, 87, 38, 37],
+                        backgroundColor: ['#ef4444', '#3b82f6', '#22c55e', '#eab308'],
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function getQualities24HTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm overflow-x-auto">
+                    <p class="text-xs text-slate-500 mb-4">${isBM ? 'Perbandingan 12 pasangan (24 kualiti keseluruhan) berbanding populasi pekerja umum (M/S 16).' : 'Comparison of 12 pairs (24 qualities overall) relative to the working population (Page 16).'}</p>
+                    <div class="space-y-3 min-w-[520px]">
+                        ${qualitiesData.map(q => `
+                            <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                                <div class="col-span-3 text-right font-semibold text-slate-700">${isBM ? q.leftBM : q.left}</div>
+                                <div class="col-span-1 text-right font-bold text-slate-900">${q.overallL}%</div>
+                                <div class="col-span-2 flex justify-end bg-slate-100 h-3 rounded-l-full overflow-hidden">
+                                    <div class="bg-emerald-500 h-full rounded-l-full" style="width:${q.overallL}%"></div>
+                                </div>
+                                <div class="col-span-2 flex justify-start bg-slate-100 h-3 rounded-r-full overflow-hidden">
+                                    <div class="bg-red-500 h-full rounded-r-full" style="width:${q.overallR}%"></div>
+                                </div>
+                                <div class="col-span-1 text-left font-bold text-slate-900">${q.overallR}%</div>
+                                <div class="col-span-3 text-left font-semibold text-slate-700">${isBM ? q.rightBM : q.right}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getPersonasHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="grid md:grid-cols-3 gap-5">
+                    <div class="bg-white rounded-2xl border-t-4 border-t-red-500 border border-slate-200 p-5 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase text-red-600">${isBM ? 'Teras / Dalaman (Underlying)' : 'Underlying Persona'}</span>
+                        <h4 class="font-bold text-slate-900 mt-1 mb-2">${isBM ? 'Diri Paling Semula Jadi' : 'Most Natural Self'}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            ${isBM ? 'Menggunakan tenaga Merah Ekstrovert + Berfokuskan Orang + Disiplin. Berbakat menggunakan emosi dan rasional untuk membuat keputusan.' : 'Uses Extraverted Red + People Focused + Discipline Driven. Innate talent for using both emotion and rational processes.'}
+                        </p>
+                    </div>
+                    <div class="bg-white rounded-2xl border-t-4 border-t-orange-500 border border-slate-200 p-5 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase text-orange-600">${isBM ? 'Harian (Everyday)' : 'Everyday Persona'}</span>
+                        <h4 class="font-bold text-slate-900 mt-1 mb-2">${isBM ? 'Bagaimana Orang Melihat Anda' : 'How Others See You'}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            ${isBM ? 'Merah Berfokuskan Orang + Ekstrovert & Introvert. Tidak suka konfrontasi tetapi boleh berterus terang untuk menyelesaikan masalah.' : 'People Focused Red + Extraverted & Introverted. Non-confrontational by nature, yet direct when solving problems.'}
+                        </p>
+                    </div>
+                    <div class="bg-white rounded-2xl border-t-4 border-t-blue-600 border border-slate-200 p-5 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase text-blue-600">${isBM ? 'Terlebih Guna (Overextended)' : 'Overextended Persona'}</span>
+                        <h4 class="font-bold text-slate-900 mt-1 mb-2">${isBM ? 'Di Bawah Tekanan' : 'Under Stress / Pressure'}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            ${isBM ? 'Biru Dipacu Disiplin + Realistik. Boleh menjadi berfikiran sehala dan bersembunyi di sebalik fakta/statistik sehingga melambatkan tindakan.' : 'Discipline Driven Blue + Down to Earth. Can become single-minded and hide behind statistics instead of taking action.'}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 mb-3">${isBM ? '4 Arketip Mengikut Persona (M/S 20)' : 'Archetypes Split by Persona (Page 20)'}</h3>
+                    <div class="h-64 w-full"><canvas id="personaChart"></canvas></div>
+                </div>
+            `;
+        }
+
+        function initPersonaChart() {
+            const ctx = document.getElementById('personaChart').getContext('2d');
+            const isBM = currentLang === 'bm';
+            personaChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Green', 'Red', 'Yellow', 'Blue'],
+                    datasets: [
+                        { label: isBM ? 'Teras (Underlying)' : 'Underlying', data: [58, 99, 54, 97], backgroundColor: '#0f172a', borderRadius: 6 },
+                        { label: isBM ? 'Harian (Everyday)' : 'Everyday', data: [45, 98, 34, 94], backgroundColor: '#64748b', borderRadius: 6 },
+                        { label: isBM ? 'Terlebih Guna (Overextended)' : 'Overextended', data: [12, 25, 7, 53], backgroundColor: '#cbd5e1', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 100 } }
+                }
+            });
+        }
+
+        function getPersonaQualitiesHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[650px]">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                                <th class="p-3">${isBM ? 'Kualiti Kiri' : 'Left Quality'}</th>
+                                <th class="p-3 text-center">U / E / O</th>
+                                <th class="p-3">${isBM ? 'Kualiti Kanan' : 'Right Quality'}</th>
+                                <th class="p-3 text-center">U / E / O</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs">
+                            ${qualitiesData.map(q => `
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="p-3 font-semibold text-slate-800">${isBM ? q.leftBM : q.left}</td>
+                                    <td class="p-3 text-center">
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${q.uL}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-500 text-white font-mono text-[10px]">${q.eL}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-mono text-[10px]">${q.oL}</span>
+                                    </td>
+                                    <td class="p-3 font-semibold text-slate-800">${isBM ? q.rightBM : q.right}</td>
+                                    <td class="p-3 text-center">
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-[10px]">${q.uR}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-500 text-white font-mono text-[10px]">${q.eR}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 font-mono text-[10px]">${q.oR}</span>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div class="p-3 bg-slate-50 text-[11px] text-slate-500 border-t border-slate-200">
+                        <strong>Legend:</strong> <span class="px-1 rounded bg-slate-900 text-white">U</span> Underlying (Teras) &nbsp;|&nbsp; <span class="px-1 rounded bg-slate-500 text-white">E</span> Everyday (Harian) &nbsp;|&nbsp; <span class="px-1 rounded bg-slate-200 text-slate-800">O</span> Overextended (Terlebih Guna)
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCommunicationHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-slate-900 mb-3 text-base flex items-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4 text-blue-600"></i>
+                            ${isBM ? 'Bagaimana Anda Suka Berkomunikasi' : 'How You Prefer to Communicate'}
+                        </h3>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li>• ${isBM ? 'Berkongsi idea rasional & tersusun sambil bersosial.' : 'Share well-formed rational ideas while socialising.'}</li>
+                            <li>• ${isBM ? 'Memuji pencapaian orang lain & beri kredit kepada pasukan.' : 'Applaud others’ accomplishments and deflect attention to the team.'}</li>
+                            <li>• ${isBM ? 'Menganalisis secara menyeluruh & bercakap dengan sopan.' : 'Analyse thoroughly and speak politely & respectfully.'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-slate-900 mb-3 text-base flex items-center gap-2">
+                            <i data-lucide="inbox" class="w-4 h-4 text-emerald-600"></i>
+                            ${isBM ? 'Bagaimana Orang Lain Patut Berkomunikasi Dengan Anda' : 'How You Like Others to Communicate'}
+                        </h3>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li>• ${isBM ? 'Terbuka dan sudi berbual santai (small talk).' : 'Be open and enjoy some small talk.'}</li>
+                            <li>• ${isBM ? 'Menyumbang idea dalam perbincangan.' : 'Everyone contributes ideas to the discussion.'}</li>
+                            <li>• ${isBM ? 'Menepati janji, bertenaga, dan serius bekerja.' : 'Keep their word, be energetic, and take work seriously.'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-rose-50/70 rounded-2xl border border-rose-200 p-6">
+                        <h3 class="font-bold text-rose-900 mb-3 text-base flex items-center gap-2">
+                            <i data-lucide="frown" class="w-4 h-4"></i>
+                            ${isBM ? 'Perkara yang Menjengkelkan Anda' : 'What Is Likely to Irritate You'}
+                        </h3>
+                        <ul class="space-y-2 text-sm text-rose-950/80">
+                            <li>• ${isBM ? 'Dipaksa bercakap dalam kumpulan besar apabila ingin memerhati.' : 'Forced to talk in large social groups when preferring to observe.'}</li>
+                            <li>• ${isBM ? 'Tidak mengambil kira pandangan orang lain.' : 'Disregarding others’ views (seen as selfish).'}</li>
+                            <li>• ${isBM ? 'Didesak menjawab spontan (put on the spot).' : 'Being put on the spot without time to organise thoughts.'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-sky-50/70 rounded-2xl border border-sky-200 p-6">
+                        <h3 class="font-bold text-sky-900 mb-3 text-base flex items-center gap-2">
+                            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            ${isBM ? 'Cadangan Penambahbaikan' : 'Suggestions to Improve'}
+                        </h3>
+                        <ul class="space-y-2 text-sm text-sky-950/80">
+                            <li>• ${isBM ? 'Beri ruang untuk idea baharu dan radikal.' : 'Allow others to discuss new and radical ideas.'}</li>
+                            <li>• ${isBM ? 'Kadangkala keputusan pantas lebih baik daripada prosedur lama.' : 'Sometimes a quick decision is better than strict procedures.'}</li>
+                            <li>• ${isBM ? 'Gunakan suasana santai agar ahli pasukan lebih terbuka.' : 'Use a more relaxed setting to encourage others to open up.'}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTeamworkHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-emerald-700 mb-3">${isBM ? 'Kekuatan Dalam Pasukan (M/S 28)' : 'Effective Team Building (Page 28)'}</h3>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li>• ${isBM ? 'Motivasi diri tinggi yang boleh menaikkan semangat pasukan.' : 'Self-motivated; lifts the team when energy is low.'}</li>
+                            <li>• ${isBM ? 'Melibatkan semua ahli dalam strategi dan keputusan.' : 'Involves everyone in strategy and decision-making.'}</li>
+                            <li>• ${isBM ? 'Penerangan logik langkah demi langkah dengan empati.' : 'Clear step-by-step logic combined with personal feelings.'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-amber-700 mb-3">${isBM ? 'Risiko & Titik Buta (M/S 28–29)' : 'Overplayed Strengths & Blind Spots (Pages 28–29)'}</h3>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li>• ${isBM ? 'Lambat menerima inovasi baharu (tradisionalis).' : 'Slow to embrace innovation (traditionalist).'}</li>
+                            <li>• ${isBM ? 'Risiko diberi beban kerja berlebihan kerana terlalu boleh dipercayai.' : 'Risk of team taking advantage of your reliability.'}</li>
+                            <li>• ${isBM ? 'Dianggap kurang fleksibel apabila terlalu mementingkan struktur.' : 'May be seen as inflexible when overly rigid.'}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getDefinitionsHTML() {
+            const isBM = currentLang === 'bm';
+            return `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-slate-900 mb-3">${isBM ? 'Percikan Emosi / Emotional Sparks (M/S 32)' : 'Emotional Sparks Definitions (Page 32)'}</h3>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+                            <li><strong>Regard for Others vs Independent of Others:</strong> ${isBM ? 'Cara berhubung dengan orang lain (terbuka vs berdikari).' : 'Relating to others (accepting vs sceptical).'}</li>
+                            <li><strong>Follows Feelings vs Focuses Feelings:</strong> ${isBM ? 'Struktur & matlamat (intuitif vs disiplin tinggi).' : 'Structure & goals (gut instinct vs self-control).'}</li>
+                            <li><strong>Introspective vs Grounded:</strong> ${isBM ? 'Rasa ingin tahu & perubahan (muhasabah vs realiti rutin).' : 'Curiosity & change (self-analysis vs tangible reality).'}</li>
+                            <li><strong>Expresses vs Contains Emotions:</strong> ${isBM ? 'Ekspresi emosi (terbuka ceria vs tenang terkawal).' : 'Emotional expression (spirited vs restrained).'}</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="font-bold text-slate-900 mb-3">${isBM ? 'Tindak Balas Emosi / Emotional Reactors (M/S 33)' : 'Emotional Reactors Definitions (Page 33)'}</h3>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-600">
+                            <li><strong>Optimistic vs Vigilant:</strong> ${isBM ? 'Pandangan hidup (positif vs menilai risiko).' : 'Outlook on life (upbeat vs evaluates risks).'}</li>
+                            <li><strong>Confident vs Modest:</strong> ${isBM ? 'Penghargaan diri (yakin vs rendah diri).' : 'Self-regard (self-belief vs humble).'}</li>
+                            <li><strong>Even-Tempered vs Impassioned:</strong> ${isBM ? 'Intensiti emosi (tenang stabil vs penuh emosi).' : 'Emotional intensity (calm vs deeply emotive).'}</li>
+                            <li><strong>Resilient vs Responsive:</strong> ${isBM ? 'Hubungan tekanan (tahan tekanan vs peka bertindak).' : 'Relationship with stress (thrives vs sensitive).'}</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-slate-300 rounded-2xl p-6 text-xs flex flex-col sm:flex-row justify-between gap-4">
+                    <div>
+                        <p class="font-bold text-white text-sm mb-1">Kay Coaching & Consulting</p>
+                        <p>Simon Kay • simonkay1810@gmail.com • T: 1444448030</p>
+                    </div>
+                    <div class="sm:text-right">
+                        <p class="font-bold text-white text-sm mb-1">Lumina Learning Ltd</p>
+                        <p>www.luminalearning.com • info@luminalearning.com</p>
+                        <p class="text-slate-400 mt-1">Completed: 09/11/26 14:43:19</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize on Load
+        window.onload = function() {
+            renderSidebar();
+            renderContent();
+        };
+    </script>
+</body>
+</html>
