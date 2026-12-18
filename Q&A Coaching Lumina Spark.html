@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Q&amp;A Coaching Lumina Spark — Mr. Simon Kay</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .qa-body {
+      display: none;
+    }
+    .qa-card.open .qa-body {
+      display: block;
+    }
+    .qa-card.open .chevron {
+      transform: rotate(180deg);
+    }
+    .qa-card.mastered {
+      border-left: 4px solid #16a34a;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .qa-body {
+        display: block !important;
+      }
+      .qa-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-teal-200 border border-white/20 mb-2">
+            Lumina Spark Coaching Session &bull; Mr. Simon Kay
+          </span>
+          <h1 id="pageTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">
+            Dashboard Q&amp;A Coaching Lumina Spark
+          </h1>
+          <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-300 mt-1">
+            Analisis Profil Mohd Faiz Bin Rohani &bull; 30 Soalan &amp; Jawapan Strategik
+          </p>
+        </div>
+
+        <!-- Controls: Language Switcher & Print -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <div class="inline-flex bg-white/10 p-1 rounded-xl border border-white/15" role="group" aria-label="Language Switcher">
+            <button data-lang="ms" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+              BM
+            </button>
+            <button data-lang="en" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-200 hover:text-white transition">
+              EN
+            </button>
+            <button data-lang="dual" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-200 hover:text-white transition">
+              Dwi / Dual
+            </button>
+          </div>
+          <button onclick="window.print()" id="printBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition">
+            Cetak A4
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-4 pb-12">
+    <!-- Stats Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-indigo-600">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500" id="statTotalLabel">Jumlah Soalan</div>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1">30</div>
+        <div class="text-xs text-slate-500 mt-0.5" id="statTotalSub">6 Tema Coaching Utama</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-emerald-600">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500" id="statMasteredLabel">Tahap Persediaan</div>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1"><span id="statMastered">0</span> / 30</div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2">
+          <div id="progressBar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-rose-600">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500" id="statShiftLabel">Peralihan Utama</div>
+        <div class="text-sm font-extrabold text-slate-900 mt-1.5">Tough: 21% &rarr; 98%</div>
+        <div class="text-xs text-slate-500 mt-0.5">Radical: 97% &rarr; 10%</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 border-t-4 border-t-amber-500">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500" id="statOverLabel">Mod Terlampau</div>
+        <div class="text-sm font-extrabold text-slate-900 mt-1.5">Change Res. 84%</div>
+        <div class="text-xs text-slate-500 mt-0.5">Details 81% &bull; Goal Fix. 73%</div>
+      </div>
+    </section>
+
+    <!-- Search, Actions & Category Chips -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 mb-6 no-print">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-4">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari soalan, kualiti Lumina, atau kata kunci..."
+            class="w-full pl-4 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 text-sm transition"
+          />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="expandAllBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Buka Semua
+          </button>
+          <button id="collapseAllBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Tutup Semua
+          </button>
+          <button id="resetProgressBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            Reset Tandaan
+          </button>
+        </div>
+      </div>
+      <div id="categoryChips" class="flex flex-wrap gap-2"></div>
+      <div class="mt-3 pt-3 border-t border-slate-100">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2" id="kwFilterLabel">Penapis Kata Kunci Pantas:</div>
+        <div id="keywordChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Q&A List -->
+    <section id="qaList" class="space-y-3"></section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Lumina Spark Portrait &bull; Mohd Faiz Bin Rohani &bull; Coaching Preparation with Mr. Simon Kay
+  </footer>
+
+  <script>
+    const categories = [
+      { id: "all", ms: "Semua (30)", en: "All (30)" },
+      { id: "personas", ms: "1. Tiga Persona", en: "1. Three Personas" },
+      { id: "inspiration", ms: "2. Polariti Inspiration (1%)", en: "2. Inspiration Polarity (1%)" },
+      { id: "blindspots", ms: "3. Titik Buta & Tekanan", en: "3. Blind Spots & Stress" },
+      { id: "leadership", ms: "4. Kepimpinan & Pasukan", en: "4. Leadership & Teamwork" },
+      { id: "comm", ms: "5. Komunikasi & Hubungan", en: "5. Communication & Relations" },
+      { id: "action", ms: "6. Pelan Tindakan (Mr. Simon)", en: "6. Action Plan (Mr. Simon)" }
+    ];
+
+    const qaData = [
+      // 1. Three Personas
+      {
+        id: 1, cat: "personas",
+        keywords_ms: ["Persona Tersirat", "Persona Harian", "Tough 98%", "Radical 10%"],
+        keywords_en: ["Underlying Persona", "Everyday Persona", "Tough 98%", "Radical 10%"],
+        q_ms: "Apakah yang paling ketara tentang perbezaan antara Persona Tersirat (Underlying) dan Persona Harian (Everyday) saya?",
+        a_ms: "Dalam Persona Tersirat, anda sangat terdorong oleh tenaga Merah Ekstravert (99%), Berfokuskan Manusia (98%), dan Disiplin (95%), dengan sifat Imaginative (97%) dan Radical (97%) yang tinggi. Dalam Persona Harian, anda mengekalkan fokus kepada manusia dan keteraturan tetapi meningkatkan ketegasan (Tough melonjak daripada 21% ke 98%) serta menurunkan sisi Radical (daripada 97% ke 10%) bagi menyesuaikan diri dengan keperluan kerja dan ketertiban.",
+        q_en: "What stands out most about the gap between my Underlying and Everyday Personas?",
+        a_en: "In your Underlying Persona, you are strongly driven by Extraverted Red (99%), People Focused (98%), and Discipline (95%), with very high Imaginative (97%) and Radical (97%) qualities. In your Everyday Persona, you retain your focus on people and order but dial up assertiveness (Tough jumps from 21% to 98%) while toning down Radical (from 97% to 10%) to meet workplace structure and delivery needs."
+      },
+      {
+        id: 2, cat: "personas",
+        keywords_ms: ["Tough", "Tegas", "Accommodating", "Adaptasi Kerja"],
+        keywords_en: ["Tough", "Assertive", "Accommodating", "Work Adaptation"],
+        q_ms: "Mengapakah skor Tough saya meningkat mendadak daripada 21% (Underlying) kepada 98% (Everyday)?",
+        a_ms: "Secara semula jadi anda bukan seorang yang gemar berkonfrontasi (Accommodating Tersirat 94%). Namun, di tempat kerja anda mendapati bahawa cara paling berkesan untuk menyelesaikan masalah kadangkala ialah dengan bersikap berterus terang dan tegas. Peralihan ini ialah adaptasi sedar anda untuk memastikan hasil dicapai.",
+        q_en: "Why does my Tough score jump sharply from 21% (Underlying) to 98% (Everyday)?",
+        a_en: "Naturally, you are not confrontational (Underlying Accommodating 94%). However, at work you have learned that being candid and firm is often the most effective way to solve problems. This shift is a conscious adaptation to ensure results are delivered."
+      },
+      {
+        id: 3, cat: "personas",
+        keywords_ms: ["Overextended", "Tekanan", "Goal Fixated", "Change Resistant"],
+        keywords_en: ["Overextended", "Stress", "Goal Fixated", "Change Resistant"],
+        q_ms: "Apakah yang berlaku apabila saya masuk ke mod Terlampau (Overextended) di bawah tekanan tinggi?",
+        a_ms: "Anda beralih dengan ketara kepada tenaga Discipline Driven Blue yang digabungkan dengan Down to Earth dan People Focused. Ketika ini anda boleh menjadi terlalu fokus pada satu matlamat (Goal Fixated 73%), terlalu meneliti butiran (Lost in the Details 81%), dan sangat berhati-hati atau menolak perubahan (Change Resistant 84%).",
+        q_en: "What happens when I move into my Overextended Persona under high pressure?",
+        a_en: "You shift noticeably into Discipline Driven Blue energy combined with Down to Earth and People Focused. Under stress, you can become overly focused on a single goal (Goal Fixated 73%), caught up in granular data (Lost in the Details 81%), and highly cautious or resistant to change (Change Resistant 84%)."
+      },
+      {
+        id: 4, cat: "personas",
+        keywords_ms: ["Dual Energy", "Extraverted", "Introverted", "Sociable"],
+        keywords_en: ["Dual Energy", "Extraverted", "Introverted", "Sociable"],
+        q_ms: "Adakah normal bagi saya untuk mempunyai tenaga Extraverted (86%) dan Introverted (59%) yang kedua-duanya melebihi paras 50%?",
+        a_ms: "Ya, ini dikenali sebagai dual energy atau keupayaan fleksibel. Anda suka berinteraksi dengan orang baharu dan mudah membawa suasana mesra (Sociable 84%), tetapi pada masa yang sama anda sangat memerlukan waktu bersendirian untuk memproses fikiran (Observing 91%) dan mengisi semula tenaga.",
+        q_en: "Is it normal for both my Extraverted (86%) and Introverted (59%) energies to sit above 50%?",
+        a_en: "Yes—this reflects dual energy and situational versatility. You enjoy engaging new people and creating warm rapport (Sociable 84%), while simultaneously needing solitude to reflect deeply (Observing 91%) and recharge your energy."
+      },
+      {
+        id: 5, cat: "personas",
+        keywords_ms: ["Decompress", "Masa Tenang", "Observing", "Groupthink"],
+        keywords_en: ["Decompress", "Quiet Time", "Observing", "Groupthink"],
+        q_ms: "Mengapakah saya sangat memerlukan masa tenang (decompress) setiap hari sebelum tidur?",
+        a_ms: "Kerana sifat Observing anda sangat tinggi (100% Underlying, 96% Everyday). Selepas interaksi panjang dengan ramai orang, ruang peribadi atau bersama keluarga membolehkan anda mengembalikan keseimbangan diri, menyusun fikiran secara bebas, dan mengelak daripada terbawa-bawa oleh groupthink.",
+        q_en: "Why do I strongly need quiet time (to decompress) every day before sleep?",
+        a_en: "Because your Observing quality is exceptionally high (100% Underlying, 96% Everyday). After extended social interaction, quiet space alone or with family lets you restore balance, think independently, and avoid being pulled into groupthink."
+      },
+      // 2. Inspiration Polarity
+      {
+        id: 6, cat: "inspiration",
+        keywords_ms: ["Inspiration 1%", "Adaptable", "Flexible", "Spontaneous"],
+        keywords_en: ["Inspiration 1%", "Adaptable", "Flexible", "Spontaneous"],
+        q_ms: "Mengapakah aspek Inspiration Driven saya—Adaptable (1%), Flexible (1%), dan Spontaneous (1%)—begitu rendah secara keseluruhan?",
+        a_ms: "Ini menunjukkan kecenderungan semula jadi anda yang sangat kuat ke arah struktur, perancangan, dan konsistensi (Discipline Driven 92%, Reliable 94%). Anda lebih selesa apabila perkara dirancang dengan jelas dan teratur berbanding bergerak secara bebas tanpa pelan.",
+        q_en: "Why are my Inspiration Driven qualities—Adaptable (1%), Flexible (1%), and Spontaneous (1%)—all at 1% overall?",
+        a_en: "This highlights a very strong preference for structure, planning, and consistency (Discipline Driven 92%, Reliable 94%). You are far more comfortable with clear, organised plans than operating spontaneously without a roadmap."
+      },
+      {
+        id: 7, cat: "inspiration",
+        keywords_ms: ["Kreativiti", "Imaginative 70%", "Struktur", "Flexible 1%"],
+        keywords_en: ["Creativity", "Imaginative 70%", "Structure", "Flexible 1%"],
+        q_ms: "Adakah skor 1% pada Flexible dan Spontaneous bermaksud saya tidak kreatif?",
+        a_ms: "Tidak sama sekali. Skor Imaginative anda ialah 70% secara keseluruhan dan 97% dalam Underlying. Anda sebenarnya kaya dengan idea kreatif dalam diri, tetapi anda lebih gemar merealisasikan idea tersebut melalui struktur dan kaedah yang teratur, bukan secara spontan atau tergesa-gesa.",
+        q_en: "Does scoring 1% on Flexible and Spontaneous mean I am not creative?",
+        a_en: "Not at all. Your Imaginative score is 70% overall and 97% Underlying. You have abundant creative ideas internally, yet you prefer bringing them to life through organised structure rather than spontaneous improvisation."
+      },
+      {
+        id: 8, cat: "inspiration",
+        keywords_ms: ["Radical 97%", "Cautious", "Perubahan", "Ketertiban"],
+        keywords_en: ["Radical 97%", "Cautious", "Change", "Order"],
+        q_ms: "Bagaimana skor Radical saya boleh berada pada 97% dalam Underlying, tetapi turun kepada 10% dalam Everyday?",
+        a_ms: "Di dalam fikiran dan minat peribadi, anda sebenarnya terbuka kepada perubahan dan idea yang mencabar kebiasaan. Namun, dalam peranan kerja harian yang menuntut ketertiban, kestabilan, dan pematuhan proses, anda cenderung memilih cara yang telah teruji (Cautious).",
+        q_en: "How can my Radical score be 97% in Underlying yet drop to 10% in Everyday?",
+        a_en: "Privately and conceptually, you are genuinely open to change and challenging norms. However, in daily workplace roles demanding order, stability, and compliance, you deliberately lean toward tried-and-tested methods (Cautious)."
+      },
+      {
+        id: 9, cat: "inspiration",
+        keywords_ms: ["Mr. Simon", "Eksperimen Kecil", "Spontaneous", "Adaptable"],
+        keywords_en: ["Mr. Simon", "Small Experiments", "Spontaneous", "Adaptable"],
+        q_ms: "Bagaimanakah Mr. Simon boleh membantu saya mengaktifkan sedikit sisi Spontaneous dan Adaptable dalam kerja harian?",
+        a_ms: "Mulakan dengan eksperimen kecil berisiko rendah—contohnya membuat satu keputusan pantas tanpa semakan berlebihan, atau membenarkan perubahan kecil pada pelan apabila keadaan memerlukan, kemudian menilai hasilnya bersama-sama dalam sesi coaching.",
+        q_en: "How can Mr. Simon help me gently activate my Spontaneous and Adaptable side at work?",
+        a_en: "Start with small, low-risk experiments—such as making one quick decision without over-checking, or allowing minor plan adjustments when circumstances shift—and review the outcomes together during coaching."
+      },
+      {
+        id: 10, cat: "inspiration",
+        keywords_ms: ["Discipline Driven", "Komitmen", "Ketepatan Data", "Kekuatan"],
+        keywords_en: ["Discipline Driven", "Commitment", "Data Accuracy", "Strength"],
+        q_ms: "Dalam situasi apakah sifat Discipline Driven (92%) saya menjadi kekuatan terbesar?",
+        a_ms: "Ia menjadi aset utama apabila mengurus projek berjadual, menjaga komitmen, memastikan ketepatan data, dan memantau pelaksanaan tugas supaya kekal di landasan yang betul sehingga selesai.",
+        q_en: "In what situations is my Discipline Driven (92%) trait my greatest asset?",
+        a_en: "It shines brightest when managing scheduled projects, keeping commitments, safeguarding data accuracy, and tracking execution so initiatives stay on course through completion."
+      },
+      // 3. Blind Spots & Stress
+      {
+        id: 11, cat: "blindspots",
+        keywords_ms: ["Tradisional", "Prosedur", "Idea Baharu", "Titik Buta"],
+        keywords_en: ["Traditional", "Procedure", "New Ideas", "Blind Spot"],
+        q_ms: "Apakah risiko utama apabila saya terlalu terikat dengan kaedah tradisional atau prosedur sedia ada?",
+        a_ms: "Ia boleh menyebabkan anda menolak idea baharu yang sebenarnya baik semata-mata kerana ia memerlukan perubahan pada sistem atau proses yang sudah biasa digunakan.",
+        q_en: "What is the main risk of holding too tightly to traditional methods or existing procedures?",
+        a_en: "It can cause you to dismiss promising new ideas prematurely simply because they require changing familiar systems or processes."
+      },
+      {
+        id: 12, cat: "blindspots",
+        keywords_ms: ["Lost in Details", "Data 81%", "Gambaran Besar", "Tekanan"],
+        keywords_en: ["Lost in Details", "Data 81%", "Big Picture", "Stress"],
+        q_ms: "Mengapakah laporan menyatakan saya boleh 'tenggelam dalam data' (Lost in the Details 81%) ketika tertekan?",
+        a_ms: "Apabila keadaan menjadi tidak menentu, mencari fakta dan statistik memberi rasa selamat dan kawalan. Namun, jika dilakukan secara berlebihan, anda boleh kehilangan gambaran besar (big picture) dan terlepas peluang bertindak tepat pada masanya.",
+        q_en: "Why does the report note that I can get 'Lost in the Details' (81%) under stress?",
+        a_en: "When uncertainty rises, gathering facts and statistics creates a sense of safety and control. Overdone, however, it can obscure the bigger picture and delay timely action."
+      },
+      {
+        id: 13, cat: "blindspots",
+        keywords_ms: ["Change Resistant", "Isyarat Awal", "Bukti Sempurna", "Jadual"],
+        keywords_en: ["Change Resistant", "Early Warning", "Perfect Proof", "Schedule"],
+        q_ms: "Bagaimana saya boleh sedar lebih awal sebelum saya masuk ke mod Change Resistant (84%)?",
+        a_ms: "Perhatikan isyarat dalaman seperti rasa enggan mendengar cadangan baharu, keperluan mendesak untuk menuntut bukti sempurna sebelum bermula, atau rasa tidak selesa apabila jadual berubah secara tiba-tiba.",
+        q_en: "How can I catch myself early before slipping into Change Resistant (84%) mode?",
+        a_en: "Watch for early cues such as immediately resisting new suggestions, demanding flawless proof before starting, or feeling sharp discomfort when schedules shift unexpectedly."
+      },
+      {
+        id: 14, cat: "blindspots",
+        keywords_ms: ["Hesitant 71%", "Reliable 94%", "Janji", "Overextended"],
+        keywords_en: ["Hesitant 71%", "Reliable 94%", "Promises", "Overextended"],
+        q_ms: "Apakah maksud Reliable to Hesitant (71%) dalam profil Overextended saya?",
+        a_ms: "Kerana anda sangat mengambil berat tentang menepati janji (Reliable 94%), di bawah tekanan anda boleh menjadi teragak-agak untuk membuat keputusan atau memberi komitmen kerana bimbang tidak dapat menunaikannya dengan sempurna.",
+        q_en: "What does 'Reliable to Hesitant' (71%) mean in my Overextended profile?",
+        a_en: "Because you take keeping promises so seriously (Reliable 94%), under stress you may hesitate to decide or commit out of fear of not delivering to perfection."
+      },
+      {
+        id: 15, cat: "blindspots",
+        keywords_ms: ["Goal Fixated", "Alternatif", "Keutamaan", "Refleksi"],
+        keywords_en: ["Goal Fixated", "Alternatives", "Priorities", "Reflection"],
+        q_ms: "Bagaimana cara terbaik untuk keluar daripada kitaran terlalu fokus pada satu matlamat (Goal Fixated 73%)?",
+        a_ms: "Berhenti sejenak dan tanya diri sendiri atau rakan sekerja yang dipercayai: 'Apakah keutamaan sebenar sekarang, dan apakah pilihan alternatif yang mungkin terlepas pandang?'",
+        q_en: "What is the best way to step out of being Goal Fixated (73%)?",
+        a_en: "Pause and ask yourself—or a trusted colleague—'What is the true priority right now, and what alternative options might I be overlooking?'"
+      },
+      // 4. Leadership & Teamwork
+      {
+        id: 16, cat: "leadership",
+        keywords_ms: ["Collaborative 96%", "Competitive 22%", "Win-Win", "Kepimpinan"],
+        keywords_en: ["Collaborative 96%", "Competitive 22%", "Win-Win", "Leadership"],
+        q_ms: "Bagaimanakah gabungan Collaborative (96%) dan Competitive (22%) membentuk gaya kepimpinan saya?",
+        a_ms: "Anda memimpin dengan mentaliti win-win, mengutamakan kejayaan bersama, dan tidak terdorong oleh persaingan win-lose. Rakan sekerja melihat anda sebagai seorang yang menyokong, menghargai sumbangan orang lain, dan membina kepercayaan.",
+        q_en: "How do my Collaborative (96%) and Competitive (22%) scores shape my leadership style?",
+        a_en: "You lead with a win-win mindset, prioritising shared success rather than win-lose rivalry. Colleagues experience you as supportive, appreciative, and trust-building."
+      },
+      {
+        id: 17, cat: "leadership",
+        keywords_ms: ["Merendah Diri", "Modest", "Kredit Pasukan", "Pengiktirafan"],
+        keywords_en: ["Modesty", "Modest", "Team Credit", "Recognition"],
+        q_ms: "Apakah risiko apabila saya terlalu merendah diri (modest) dan sering memberi kredit sepenuhnya kepada pasukan?",
+        a_ms: "Walaupun ia memupuk semangat berpasukan, sifat terlalu merendah diri boleh menyebabkan sumbangan dan kepakaran anda sendiri kurang kelihatan. Dalam sesi coaching, kita boleh melatih cara menerima pujian dengan tenang dan bersyukur.",
+        q_en: "What is the risk of being overly modest and always deflecting credit to the team?",
+        a_en: "While great for morale, excessive modesty can make your personal contributions and expertise less visible. Coaching can help you practise accepting recognition graciously."
+      },
+      {
+        id: 18, cat: "leadership",
+        keywords_ms: ["Trusting", "Kompetitif", "Naif", "Komitmen"],
+        keywords_en: ["Trusting", "Competitive", "Naivety", "Commitment"],
+        q_ms: "Bagaimana sifat trusting (mudah mempercayai) boleh menjadi cabaran apabila berhadapan dengan rakan sekerja yang lebih kompetitif?",
+        a_ms: "Sesetengah individu yang sangat kompetitif mungkin melihat sikap mudah percaya sebagai naif atau mengambil kesempatan. Anda perlu lebih peka terhadap situasi di mana kepercayaan anda tidak dibalas dengan komitmen yang sama.",
+        q_en: "How can being naturally trusting become a challenge with more competitive colleagues?",
+        a_en: "Highly competitive individuals may view high trust as naivety or take advantage of it. Stay alert to situations where your trust is not matched by reciprocal commitment."
+      },
+      {
+        id: 19, cat: "leadership",
+        keywords_ms: ["Beban Kerja", "Reliable 94%", "Sempadan", "Burnout"],
+        keywords_en: ["Workload", "Reliable 94%", "Boundaries", "Burnout"],
+        q_ms: "Mengapakah pasukan berisiko memberi beban kerja yang lebih kepada saya?",
+        a_ms: "Kerana anda sangat boleh diharap (Reliable 94%) dan sentiasa menyelesaikan tugasan dengan baik. Tanpa sempadan yang jelas, orang lain cenderung bergantung kepada etika kerja anda sehingga anda menanggung lebih daripada bahagian yang sepatutnya.",
+        q_en: "Why might teams unintentionally overload me with extra work?",
+        a_en: "Because you are exceptionally Reliable (94%) and consistently deliver. Without clear boundaries, others tend to lean on your work ethic until you carry more than your fair share."
+      },
+      {
+        id: 20, cat: "leadership",
+        keywords_ms: ["Standard Tinggi", "Kapasiti", "Maklum Balas", "Sokongan"],
+        keywords_en: ["High Standards", "Capacity", "Feedback", "Support"],
+        q_ms: "Bagaimana saya boleh mengekalkan standard tinggi tanpa menyebabkan ahli pasukan berasa tertekan atau mengambil jalan pintas?",
+        a_ms: "Selaraskan rentak kerja dengan kapasiti setiap ahli pasukan, pecahkan matlamat besar kepada langkah kecil yang realistik, dan berikan sokongan serta maklum balas berterusan sepanjang pelaksanaan.",
+        q_en: "How can I uphold high standards without pressuring teammates into stress or cutting corners?",
+        a_en: "Match work pace to each teammate's capacity, break ambitious goals into realistic milestones, and provide ongoing coaching and feedback along the way."
+      },
+      // 5. Communication & Relations
+      {
+        id: 21, cat: "comm",
+        keywords_ms: ["Komunikasi", "Wibawa", "Inklusif", "Kumpulan"],
+        keywords_en: ["Communication", "Credibility", "Inclusive", "Group"],
+        q_ms: "Apakah kekuatan utama saya dalam komunikasi kumpulan?",
+        a_ms: "Anda berfikir terlebih dahulu sebelum bersuara, membuatkan kata-kata anda dilihat mempunyai nilai dan wibawa. Anda juga mahir memulakan perbualan dengan orang baharu dan membantu semua ahli kumpulan menyuarakan idea mereka.",
+        q_en: "What are my core strengths in group communication?",
+        a_en: "You think carefully before speaking, giving your words weight and credibility. You also naturally initiate conversations with new people and encourage inclusive participation."
+      },
+      {
+        id: 22, cat: "comm",
+        keywords_ms: ["Put on the Spot", "Soalan Mengejut", "Fakta", "Masa Berfikir"],
+        keywords_en: ["Put on the Spot", "Unexpected Q&A", "Facts", "Thinking Time"],
+        q_ms: "Mengapakah saya tidak selesa apabila diajukan soalan secara mengejut (put on the spot)?",
+        a_ms: "Kerana anda memerlukan ruang masa untuk menyusun fikiran dan meneliti fakta agar apa yang diucapkan tepat serta tidak disalah tafsir.",
+        q_en: "Why do I feel uncomfortable when put on the spot with unexpected questions?",
+        a_en: "Because you need a moment to organise your thoughts and verify facts so your response is accurate and not misinterpreted."
+      },
+      {
+        id: 23, cat: "comm",
+        keywords_ms: ["Adaptasi", "Rakan Spontan", "Kreativiti", "Tujuan Luas"],
+        keywords_en: ["Adaptation", "Spontaneous Peers", "Creativity", "Broader Purpose"],
+        q_ms: "Bagaimana saya boleh menyesuaikan gaya komunikasi apabila berhadapan dengan rakan sekerja yang lebih spontan dan kurang berstruktur?",
+        a_ms: "Berikan ruang kepada mereka untuk melontarkan idea yang berorientasikan kemungkinan dan kreativiti terlebih dahulu. Inspirasi mereka boleh membantu anda melihat tujuan yang lebih luas bagi data dan perancangan yang anda kumpulkan.",
+        q_en: "How can I adapt my communication style for more spontaneous, unstructured colleagues?",
+        a_en: "Give them space to explore possibilities and creative ideas first. Their inspiration can help reveal a broader purpose for the data and plans you gather."
+      },
+      {
+        id: 24, cat: "comm",
+        keywords_ms: ["Persekitaran", "Formal", "Profesional", "Agenda Jelas"],
+        keywords_en: ["Environment", "Formal", "Professional", "Clear Agenda"],
+        q_ms: "Apakah persekitaran komunikasi yang paling sesuai untuk saya?",
+        a_ms: "Anda kurang selesa dengan persekitaran yang terlalu formal dan terkongkong oleh peraturan ketat, namun turut rasa kurang pasti jika ia terlalu tidak formal. Persekitaran profesional yang mesra, jelas agendanya, dan saling menghormati adalah paling ideal.",
+        q_en: "What communication environment suits me best?",
+        a_en: "You feel constrained by overly rigid formality, yet somewhat uncertain if things are completely unstructured. A warm, mutually respectful professional setting with a clear agenda is ideal."
+      },
+      {
+        id: 25, cat: "comm",
+        keywords_ms: ["Mendengar Aktif", "Ringkasan", "Hujah", "Empati"],
+        keywords_en: ["Active Listening", "Summarise", "Advocacy", "Empathy"],
+        q_ms: "Bagaimana saya boleh mengurangkan risiko gagal mendengar dengan baik apabila terlalu bersemangat ingin menyampaikan hujah?",
+        a_ms: "Berlatih untuk meringkaskan semula isi penting yang disampaikan oleh rakan sekerja sebelum mengemukakan pandangan peribadi anda. Ini memastikan semua pihak rasa didengari sepenuhnya.",
+        q_en: "How can I reduce the risk of listening less attentively when eager to make my point?",
+        a_en: "Practise briefly summarising your colleague's key point before sharing your own perspective. This ensures everyone feels fully heard."
+      },
+      // 6. Action Plan with Mr. Simon Kay
+      {
+        id: 26, cat: "action",
+        keywords_ms: ["3 Fokus Utama", "Coaching", "Tough", "Beban Kerja"],
+        keywords_en: ["3 Priorities", "Coaching", "Tough", "Workload"],
+        q_ms: "Berdasarkan keseluruhan profil ini, apakah 3 perkara utama yang patut saya fokuskan dalam sesi coaching kita?",
+        a_ms: "Pertama, mengimbangi ketegasan (Tough) dengan keterbukaan mendengar idea baharu. Kedua, melatih fleksibiliti membuat keputusan pantas tanpa terperangkap dalam analysis paralysis. Ketiga, mengurus sempadan beban kerja agar tidak terlalu menanggung komitmen orang lain.",
+        q_en: "Based on my overall profile, what 3 priorities should we focus on during coaching?",
+        a_en: "First, balancing assertiveness (Tough) with openness to new ideas. Second, building agility for quicker decisions without analysis paralysis. Third, setting healthy workload boundaries so you do not carry others' commitments."
+      },
+      {
+        id: 27, cat: "action",
+        keywords_ms: ["Potensi Inovasi", "Imaginative 97%", "Radical", "Jurang"],
+        keywords_en: ["Innovation Potential", "Imaginative 97%", "Radical", "Gap"],
+        q_ms: "Bagaimanakah saya boleh memanfaatkan jurang besar antara Imaginative/Radical dalam Underlying (97%) dengan Everyday (10% untuk Radical)?",
+        a_ms: "Ini menunjukkan anda mempunyai potensi inovasi dalaman yang besar. Bersama Mr. Simon, anda boleh mengenal pasti ruang kerja yang selamat untuk menzahirkan idea pembaharuan tersebut secara terancang dan berfasa.",
+        q_en: "How can I leverage the wide gap between Underlying Imaginative/Radical (97%) and Everyday Radical (10%)?",
+        a_en: "This reveals deep untapped innovation potential. With Mr. Simon, you can identify safe work settings to express fresh ideas in a structured, phased manner."
+      },
+      {
+        id: 28, cat: "action",
+        keywords_ms: ["4 Agilities", "Tabiat Harian", "Self-Aware", "Emosi"],
+        keywords_en: ["4 Agilities", "Daily Habits", "Self-Aware", "Emotions"],
+        q_ms: "Apakah tabiat harian kecil yang boleh membantu saya memperkukuh 4 Agilities Lumina Learning?",
+        a_ms: "Amalkan semakan kendiri harian (Being Self-Aware) untuk mengenali pencetus tekanan; perhatikan emosi pasukan (Being Aware of Others); pilih respons yang tenang dan fleksibel (Managing Emotions); serta ambil satu tindakan kecil yang menyokong keterbukaan terhadap perubahan (Taking Meaningful Action).",
+        q_en: "What small daily habits can strengthen Lumina Learning's 4 Agilities for me?",
+        a_en: "Practise a brief daily check-in for stress triggers (Being Self-Aware); notice team emotions (Being Aware of Others); choose calm, flexible responses (Managing Emotions); and take one small action embracing openness to change (Taking Meaningful Action)."
+      },
+      {
+        id: 29, cat: "action",
+        keywords_ms: ["Penilaian", "Kemajuan", "Maklum Balas", "Tenaga"],
+        keywords_en: ["Progress", "Measurement", "Peer Feedback", "Energy"],
+        q_ms: "Bagaimana saya boleh menilai kemajuan diri selepas beberapa bulan mengamalkan pelan pembangunan daripada sesi coaching ini?",
+        a_ms: "Anda boleh mengukur perubahan melalui maklum balas rakan sekerja (sama ada anda dilihat lebih terbuka terhadap perubahan dan kurang kaku), kelajuan membuat keputusan rutin, serta tahap tenaga peribadi pada penghujung hari.",
+        q_en: "How can I measure my progress after a few months of applying our coaching plan?",
+        a_en: "Track progress through peer feedback (whether you are seen as more open to change and less rigid), faster turnaround on routine decisions, and your energy level at the end of the workday."
+      },
+      {
+        id: 30, cat: "action",
+        keywords_ms: ["Soalan Penutup", "Mr. Simon", "Kekuatan Unik", "Logical 91%"],
+        keywords_en: ["Closing Question", "Mr. Simon", "Unique Strength", "Logical 91%"],
+        q_ms: "Soalan penutup untuk Mr. Simon Kay: 'Berdasarkan pengalaman anda sebagai coach Lumina Spark, apakah satu kekuatan unik saya yang mungkin saya sendiri terlepas pandang, dan bagaimana saya boleh memanfaatkannya dengan lebih baik?'",
+        a_ms: "Soalan ini membuka ruang kepada Mr. Simon untuk memberikan perspektif luar yang objektif tentang gabungan unik anda—iaitu keupayaan menyatukan empati yang tinggi (People Focused 92%), disiplin yang kuat (Discipline Driven 92%), dan pemikiran logik (Logical 91%) dalam satu profil kepimpinan.",
+        q_en: "Closing question for Mr. Simon Kay: 'From your experience as a Lumina Spark coach, what is one unique strength I may be overlooking—and how can I leverage it better?'",
+        a_en: "This invites Mr. Simon's objective external perspective on your rare blend—uniting high empathy (People Focused 92%), strong discipline (Discipline Driven 92%), and rigorous logic (Logical 91%) in a single leadership profile."
+      }
+    ];
+
+    let currentLang = 'ms';
+    let currentCat = 'all';
+    let currentKeyword = '';
+    let mastered = new Set(JSON.parse(localStorage.getItem('lumina_simon_mastered') || '[]'));
+
+    const uiText = {
+      ms: {
+        pageTitle: "Dashboard Q&A Coaching Lumina Spark",
+        pageSubtitle: "Analisis Profil Mohd Faiz Bin Rohani • 30 Soalan & Jawapan Strategik",
+        printBtn: "Cetak A4",
+        statTotalLabel: "Jumlah Soalan",
+        statTotalSub: "6 Tema Coaching Utama",
+        statMasteredLabel: "Tahap Persediaan",
+        statShiftLabel: "Peralihan Utama",
+        statOverLabel: "Mod Terlampau",
+        searchPlaceholder: "Cari soalan, kualiti Lumina, atau kata kunci...",
+        expandAll: "Buka Semua",
+        collapseAll: "Tutup Semua",
+        resetProgress: "Reset Tandaan",
+        answerLabel: "Cadangan Jawapan (BM)",
+        emptyMsg: "Tiada soalan yang sepadan dengan carian anda.",
+        kwFilterLabel: "Penapis Kata Kunci Pantas:",
+        kwClear: "Semua Kata Kunci"
+      },
+      en: {
+        pageTitle: "Lumina Spark Coaching Q&A Dashboard",
+        pageSubtitle: "Profile Analysis for Mohd Faiz Bin Rohani • 30 Strategic Questions & Answers",
+        printBtn: "Print A4",
+        statTotalLabel: "Total Questions",
+        statTotalSub: "6 Core Coaching Themes",
+        statMasteredLabel: "Readiness Progress",
+        statShiftLabel: "Key Persona Shifts",
+        statOverLabel: "Overextended Watchout",
+        searchPlaceholder: "Search questions, Lumina qualities, or keywords...",
+        expandAll: "Expand All",
+        collapseAll: "Collapse All",
+        resetProgress: "Reset Progress",
+        answerLabel: "Suggested Answer (EN)",
+        emptyMsg: "No questions match your search.",
+        kwFilterLabel: "Quick Keyword Filter:",
+        kwClear: "All Keywords"
+      },
+      dual: {
+        pageTitle: "Dashboard Q&A Coaching / Lumina Spark Coaching",
+        pageSubtitle: "Mohd Faiz Bin Rohani • 30 Soalan & Jawapan / 30 Q&A (Mr. Simon Kay)",
+        printBtn: "Cetak / Print A4",
+        statTotalLabel: "Jumlah / Total",
+        statTotalSub: "6 Tema / 6 Themes",
+        statMasteredLabel: "Persediaan / Readiness",
+        statShiftLabel: "Peralihan / Shifts",
+        statOverLabel: "Terlampau / Overextended",
+        searchPlaceholder: "Cari / Search (BM atau EN)...",
+        expandAll: "Buka Semua / Expand",
+        collapseAll: "Tutup Semua / Collapse",
+        resetProgress: "Reset",
+        answerLabel: "Jawapan / Answer",
+        emptyMsg: "Tiada soalan ditemui / No matching questions found.",
+        kwFilterLabel: "Penapis Kata Kunci / Keyword Filter:",
+        kwClear: "Semua / All"
+      }
+    };
+
+    function updateStats() {
+      document.getElementById('statMastered').textContent = mastered.size;
+      const pct = Math.round((mastered.size / qaData.length) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+    }
+
+    function applyLanguageUI() {
+      const t = uiText[currentLang];
+      document.getElementById('pageTitle').textContent = t.pageTitle;
+      document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+      document.getElementById('printBtn').textContent = t.printBtn;
+      document.getElementById('statTotalLabel').textContent = t.statTotalLabel;
+      document.getElementById('statTotalSub').textContent = t.statTotalSub;
+      document.getElementById('statMasteredLabel').textContent = t.statMasteredLabel;
+      document.getElementById('statShiftLabel').textContent = t.statShiftLabel;
+      document.getElementById('statOverLabel').textContent = t.statOverLabel;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('expandAllBtn').textContent = t.expandAll;
+      document.getElementById('collapseAllBtn').textContent = t.collapseAll;
+      document.getElementById('resetProgressBtn').textContent = t.resetProgress;
+      document.getElementById('kwFilterLabel').textContent = t.kwFilterLabel;
+      renderChips();
+      renderKeywordChips();
+      renderList();
+    }
+
+    function renderChips() {
+      const wrap = document.getElementById('categoryChips');
+      wrap.innerHTML = '';
+      categories.forEach(c => {
+        const btn = document.createElement('button');
+        const active = currentCat === c.id;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white shadow-sm transition'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        btn.textContent = currentLang === 'en' ? c.en : (currentLang === 'ms' ? c.ms : `${c.ms} / ${c.en}`);
+        btn.onclick = () => {
+          currentCat = c.id;
+          currentKeyword = '';
+          renderChips();
+          renderKeywordChips();
+          renderList();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderKeywordChips() {
+      const wrap = document.getElementById('keywordChips');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      const pool = qaData.filter(item => currentCat === 'all' || item.cat === currentCat);
+      const kwSet = new Set();
+      pool.forEach(item => {
+        const list = currentLang === 'en' ? item.keywords_en : item.keywords_ms;
+        list.forEach(k => kwSet.add(k));
+      });
+
+      const allBtn = document.createElement('button');
+      allBtn.className = !currentKeyword
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-700 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-teal-50 text-teal-800 hover:bg-teal-100 transition';
+      allBtn.textContent = uiText[currentLang].kwClear;
+      allBtn.onclick = () => {
+        currentKeyword = '';
+        renderKeywordChips();
+        renderList();
+      };
+      wrap.appendChild(allBtn);
+
+      [...kwSet].forEach(kw => {
+        const btn = document.createElement('button');
+        const isActive = currentKeyword === kw;
+        btn.className = isActive
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-700 text-white shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 border border-slate-200 transition';
+        btn.textContent = `#${kw}`;
+        btn.onclick = () => {
+          currentKeyword = isActive ? '' : kw;
+          renderKeywordChips();
+          renderList();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function getCatLabel(catId) {
+      const found = categories.find(c => c.id === catId);
+      if (!found) return '';
+      if (currentLang === 'en') return found.en;
+      if (currentLang === 'ms') return found.ms;
+      return `${found.ms} • ${found.en}`;
+    }
+
+    function renderList() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const listEl = document.getElementById('qaList');
+      listEl.innerHTML = '';
+
+      const filtered = qaData.filter(item => {
+        const matchCat = currentCat === 'all' || item.cat === currentCat;
+        const kwMs = item.keywords_ms || [];
+        const kwEn = item.keywords_en || [];
+        const matchKw = !currentKeyword || kwMs.includes(currentKeyword) || kwEn.includes(currentKeyword);
+        const hay = `${item.q_ms} ${item.a_ms} ${item.q_en} ${item.a_en} ${kwMs.join(' ')} ${kwEn.join(' ')}`.toLowerCase();
+        return matchCat && matchKw && (!query || hay.includes(query));
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-dashed border-slate-300">${uiText[currentLang].emptyMsg}</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const isMastered = mastered.has(item.id);
+        const card = document.createElement('article');
+        card.className = 'qa-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition hover:border-slate-300' + (isMastered ? ' mastered' : '');
+
+        const qPrimary = currentLang === 'en' ? item.q_en : item.q_ms;
+        const qSecondary = currentLang === 'dual' ? `<div class="text-xs sm:text-sm text-slate-500 italic mt-1">${item.q_en}</div>` : '';
+
+        const activeKws = currentLang === 'en' ? item.keywords_en : item.keywords_ms;
+        const kwBadgesHtml = `<div class="flex flex-wrap gap-1.5 mt-2">
+          ${activeKws.map(kw => `<button type="button" data-kw="${kw}" class="kw-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">#${kw}</button>`).join('')}
+        </div>`;
+
+        let bodyHtml = '';
+        if (currentLang === 'ms') {
+          bodyHtml = `
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Cadangan Jawapan (BM)</div>
+              <div class="text-sm text-slate-700 leading-relaxed">${item.a_ms}</div>
+            </div>`;
+        } else if (currentLang === 'en') {
+          bodyHtml = `
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Suggested Answer (EN)</div>
+              <div class="text-sm text-slate-700 leading-relaxed">${item.a_en}</div>
+            </div>`;
+        } else {
+          bodyHtml = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Bahasa Melayu (BM)</div>
+                <div class="text-sm text-slate-700 leading-relaxed">${item.a_ms}</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700 mb-1">English (EN)</div>
+                <div class="text-sm text-slate-700 leading-relaxed">${item.a_en}</div>
+              </div>
+            </div>`;
+        }
+
+        card.innerHTML = `
+          <div class="qa-header p-4 sm:p-5 flex items-start gap-3 cursor-pointer select-none hover:bg-slate-50/70 transition">
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-extrabold">S${item.id}</span>
+            <div class="flex-1 min-w-0">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-teal-700 mb-1">${getCatLabel(item.cat)}</span>
+              <div class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">${qPrimary}</div>
+              ${qSecondary}
+              ${kwBadgesHtml}
+            </div>
+            <div class="flex items-center gap-3 shrink-0 no-print pt-0.5">
+              <input type="checkbox" class="check-mastered w-4 h-4 accent-emerald-600 cursor-pointer" title="Tanda bersedia / Mark ready" ${isMastered ? 'checked' : ''} />
+              <span class="chevron text-slate-400 text-sm transition-transform duration-200">▾</span>
+            </div>
+          </div>
+          <div class="qa-body px-4 sm:px-5 pb-4 sm:pb-5 pt-1 border-t border-slate-100">
+            ${bodyHtml}
+          </div>
+        `;
+
+        const header = card.querySelector('.qa-header');
+        const checkbox = card.querySelector('.check-mastered');
+
+        checkbox.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (checkbox.checked) {
+            mastered.add(item.id);
+            card.classList.add('mastered');
+          } else {
+            mastered.delete(item.id);
+            card.classList.remove('mastered');
+          }
+          localStorage.setItem('lumina_simon_mastered', JSON.stringify([...mastered]));
+          updateStats();
+        });
+
+        header.addEventListener('click', () => {
+          card.classList.toggle('open');
+        });
+
+        card.querySelectorAll('.kw-badge').forEach(badge => {
+          badge.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const kw = badge.dataset.kw;
+            currentKeyword = (currentKeyword === kw) ? '' : kw;
+            renderKeywordChips();
+            renderList();
+          });
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          b.className = 'lang-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-200 hover:text-white transition';
+        });
+        btn.className = 'lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+        currentLang = btn.dataset.lang;
+        applyLanguageUI();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderList);
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.qa-card').forEach(c => c.classList.add('open'));
+    });
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.qa-card').forEach(c => c.classList.remove('open'));
+    });
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      mastered.clear();
+      localStorage.removeItem('lumina_simon_mastered');
+      updateStats();
+      renderList();
+    });
+
+    updateStats();
+    applyLanguageUI();
+  </script>
+</body>
+</html>
