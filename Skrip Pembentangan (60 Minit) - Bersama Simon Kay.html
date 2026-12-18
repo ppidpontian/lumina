@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Skrip Sesi 60 Minit — Bersama Simon Kay</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .lumina-gradient {
+            background: linear-gradient(90deg, #0ea5e9 0%, #22c55e 25%, #eab308 50%, #f97316 75%, #ef4444 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Sticky Header with Live 60-Min Timer -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="h-1.5 w-full lumina-gradient"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold shadow-sm">
+                    SK
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-900 text-sm sm:text-base leading-tight">Lumina Spark Debrief — Simon Kay</h1>
+                    <p class="text-[11px] text-slate-500">Mohd Faiz Bin Rohani • Sesi 60 Minit Dwi-Bahasa</p>
+                </div>
+            </div>
+
+            <!-- Live Timer Controls -->
+            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                <i data-lucide="timer" class="w-4 h-4 text-slate-600"></i>
+                <span id="timer-display" class="font-mono font-bold text-sm sm:text-base text-slate-900 w-16 text-center">00:00</span>
+                <span class="text-[10px] text-slate-400 font-medium hidden sm:inline">/ 60:00</span>
+                <button onclick="toggleTimer()" id="btn-timer-toggle" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span id="timer-label">Mula</span>
+                </button>
+                <button onclick="resetTimer()" class="p-1.5 rounded-lg bg-white hover:bg-slate-200 text-slate-600 border border-slate-200 transition" title="Reset Pemasa">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <!-- Language Mode Switcher -->
+            <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button onclick="setMode('bilingual')" id="mode-bilingual" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">BM + EN</button>
+                <button onclick="setMode('bm')" id="mode-bm" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition">BM</button>
+                <button onclick="setMode('en')" id="mode-en" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition">EN</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="max-w-7xl mx-auto w-full flex-1 p-4 sm:p-6 grid lg:grid-cols-12 gap-6">
+
+        <!-- Left Sidebar: 6 Session Phases -->
+        <aside class="lg:col-span-4 space-y-4">
+            <!-- Quick Profile Reminder -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Ringkasan Skor Anda</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Lumina Spark</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div class="p-2 rounded-xl bg-red-50 border border-red-100">
+                        <div class="text-base font-extrabold text-red-600">95%</div>
+                        <div class="text-[10px] font-bold text-red-800">RED</div>
+                    </div>
+                    <div class="p-2 rounded-xl bg-blue-50 border border-blue-100">
+                        <div class="text-base font-extrabold text-blue-600">87%</div>
+                        <div class="text-[10px] font-bold text-blue-800">BLUE</div>
+                    </div>
+                    <div class="p-2 rounded-xl bg-green-50 border border-green-100">
+                        <div class="text-base font-extrabold text-green-600">38%</div>
+                        <div class="text-[10px] font-bold text-green-800">GREEN</div>
+                    </div>
+                    <div class="p-2 rounded-xl bg-amber-50 border border-amber-100">
+                        <div class="text-base font-extrabold text-amber-600">37%</div>
+                        <div class="text-[10px] font-bold text-amber-800">YELLOW</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline Navigation -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-1.5" id="phase-nav">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Live Session Notes -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="notebook-pen" class="w-4 h-4 text-indigo-600"></i>
+                        Nota Sesi Langsung (Live Notes)
+                    </h3>
+                    <button onclick="copyNotes()" class="text-[11px] font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                        <i data-lucide="copy" class="w-3 h-3"></i> Salin
+                    </button>
+                </div>
+                <textarea id="live-notes" rows="4" placeholder="Catat pandangan atau cadangan tindakan daripada Simon Kay di sini..." class="w-full p-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+            </div>
+        </aside>
+
+        <!-- Right Main Content: Active Script Card -->
+        <main class="lg:col-span-8 flex flex-col gap-4">
+            <div id="script-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 flex-1 fade-in">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Bottom Prev/Next Navigation -->
+            <div class="flex items-center justify-between">
+                <button onclick="prevPhase()" id="btn-prev" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    Bahagian Sebelum
+                </button>
+                <span id="phase-counter" class="text-xs font-semibold text-slate-500">Bahagian 1 / 6</span>
+                <button onclick="nextPhase()" id="btn-next" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                    Bahagian Seterusnya
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">Nota berjaya disalin!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA: 60-MINUTE BILINGUAL SCRIPT
+        // ==========================================
+        const phases = [
+            {
+                id: 'p1',
+                time: 'Minit 0 – 10',
+                duration: '10 min',
+                color: 'bg-sky-500',
+                titleBM: 'Mukaddimah & Sesi Mesra',
+                titleEN: 'Opening & Rapport Building',
+                focusBM: 'Perbezaan waktu Malaysia–UK, musim sejuk, penyesuaian diri, kesihatan, dan bertanya khabar Simon Kay.',
+                focusEN: 'Malaysia–UK time difference, winter weather, adjusting, health, and checking in on Simon Kay.',
+                items: [
+                    {
+                        labelBM: '1. Ucapan Aluan & Perbezaan Waktu',
+                        labelEN: '1. Greeting & Time Difference',
+                        bm: '"Assalamualaikum / Selamat petang Simon. Terima kasih banyak kerana meluangkan masa untuk sesi kita hari ini. Menarik rasanya apabila kita berhubung dari dua zon waktu yang berbeza—di sini di Malaysia sudah pukul [Sebutkan waktu semasa, cth: malam], manakala di UK sana pasti masih siang/pagi."',
+                        en: '"Good afternoon / morning Simon. Thank you so much for making time for our session today. It’s always interesting connecting across different time zones—it’s already [state time, e.g., evening/night] here in Malaysia, while it must still be morning/afternoon over there in the UK."'
+                    },
+                    {
+                        labelBM: '2. Musim Sejuk, Penyesuaian Diri & Kesihatan',
+                        labelEN: '2. Winter, Adjusting & Health',
+                        bm: '"Di UK sekarang sedang musim sejuk (winter), bukan? Pasti cuacanya agak mencabar di sana. Saya sendiri, kalau berada di tempat yang berbeza cuaca dan zon waktu, memang perlukan sedikit masa untuk menyesuaikan diri (adjust). Alhamdulillah, saya sihat hari ini dan bersedia untuk belajar."',
+                        en: '"It’s winter in the UK right now, isn\'t it? The weather must be quite chilly over there. Personally, whenever there\'s a shift in time zones or seasons, I always need a bit of time to adjust. Thankfully, I’m doing well and feeling healthy today, and ready to learn."'
+                    },
+                    {
+                        labelBM: '3. Bertanya Khabar Simon Kay',
+                        labelEN: '3. Checking In on Simon Kay',
+                        bm: '"Bagaimana pula dengan keadaan Simon sendiri hari ini? Adakah Simon dan keluarga sihat di sana? Bagaimana cuaca musim sejuk kali ini melayan Simon?"',
+                        en: '"How are you doing today, Simon? I hope you and your family are keeping well and healthy. How is the winter weather treating you so far?"'
+                    }
+                ],
+                tipBM: 'Tip: Berikan ruang 3–5 minit untuk Simon menjawab dan berbual santai sebelum beralih ke laporan.',
+                tipEN: 'Tip: Allow 3–5 minutes for Simon to respond and build warm rapport before diving into the report.'
+            },
+            {
+                id: 'p2',
+                time: 'Minit 10 – 15',
+                duration: '5 min',
+                color: 'bg-indigo-500',
+                titleBM: 'Peralihan & Soalan Pembuka Lumina',
+                titleEN: 'Transition & Opening Lumina Question',
+                focusBM: 'Memulakan perbincangan utama berdasarkan laporan Lumina Spark.',
+                focusEN: 'Transitioning into the core debrief using the Lumina Spark report.',
+                items: [
+                    {
+                        labelBM: 'Soalan Pembuka untuk Simon',
+                        labelEN: 'Opening Question for Simon',
+                        bm: '"Terima kasih Simon atas perkongsian itu. Baiklah, memandangkan kita sudah ada masa yang terhad dalam sejam ini, saya sangat teruja untuk mendalami laporan Lumina Spark Portrait saya. Sebelum kita lihat nombor dan carta, saya ada satu soalan pembuka untuk Simon: Sepanjang pengalaman Simon sebagai fasilitator, apa perkara pertama yang paling menarik perhatian Simon apabila melihat profil saya secara keseluruhan—terutamanya dengan gabungan Merah 95% dan Biru 87%?"',
+                        en: '"Thank you for sharing that, Simon. Now, making the most of our one hour together, I’m really excited to dive into my Lumina Spark Portrait. Before we jump into the numbers and charts, I have an opening question for you: In your experience as a facilitator, what was the very first thing that caught your eye when looking at my overall profile—especially with the high Red (95%) and Blue (87%) combination?"'
+                    }
+                ],
+                tipBM: 'Tip: Dengar dengan teliti pandangan pertama Simon—ia sering merangkumi tema utama sesi.',
+                tipEN: 'Tip: Listen closely to Simon’s first impression—it often frames the core theme of the session.'
+            },
+            {
+                id: 'p3',
+                time: 'Minit 15 – 28',
+                duration: '13 min',
+                color: 'bg-red-500',
+                titleBM: '4 Arketip & 8 Aspek Utama',
+                titleEN: '4 Archetypes & 8 Core Aspects',
+                focusBM: 'Rujukan Muka Surat Asal: 8 – 16',
+                focusEN: 'Report Reference: Pages 8 – 16',
+                items: [
+                    {
+                        labelBM: 'Poin Perkongsian Saya',
+                        labelEN: 'My Sharing Point',
+                        bm: '"Saya melihat saya sangat dominan pada Outcome Focused (Merah) dan Discipline Driven (Biru 92%), serta People Focused (Hijau 92%). Namun, skor Inspiration Driven (Kuning/Hijau-Kuning) saya sangat rendah iaitu 1%."',
+                        en: '"I noticed I’m very strong in Outcome Focused (Red) and Discipline Driven (Blue 92%), as well as People Focused (Green 92%). However, my Inspiration Driven score is very low at 1%."'
+                    },
+                    {
+                        labelBM: 'Soalan 1: Gabungan Hijau & Biru',
+                        labelEN: 'Question 1: Green & Blue Blend',
+                        bm: '"Bagaimana gabungan People Focused (92%) dan Discipline Driven (92%) ini membantu saya sebagai pemimpin, dan di mana ia boleh menjadi cabaran?"',
+                        en: '"How does this high combination of People Focused (92%) and Discipline Driven (92%) serve me as a leader, and where might it become a challenge?"'
+                    },
+                    {
+                        labelBM: 'Soalan 2: Skor 1% pada Inspirasi',
+                        labelEN: 'Question 2: 1% Inspiration Score',
+                        bm: '"Dengan skor Adaptable, Flexible, dan Spontaneous hanya 1%, adakah ini bermakna saya terlalu kaku (rigid)? Bagaimana saya boleh berlatih menjadi lebih spontan tanpa kehilangan disiplin saya?"',
+                        en: '"With Adaptable, Flexible, and Spontaneous all at 1%, does this mean I come across as too rigid? How can I practice being more spontaneous without losing my core discipline?"'
+                    }
+                ],
+                tipBM: 'Tip: Catat contoh praktikal yang Simon cadangkan di ruangan Nota Sesi.',
+                tipEN: 'Tip: Jot down any practical exercises Simon suggests in the Live Notes box.'
+            },
+            {
+                id: 'p4',
+                time: 'Minit 28 – 42',
+                duration: '14 min',
+                color: 'bg-blue-600',
+                titleBM: 'Tiga Persona: Teras, Harian & Terlebih Guna',
+                titleEN: 'Three Personas: Underlying, Everyday & Overextended',
+                focusBM: 'Rujukan Muka Surat Asal: 17 – 25',
+                focusEN: 'Report Reference: Pages 17 – 25',
+                items: [
+                    {
+                        labelBM: 'Poin Perkongsian Saya',
+                        labelEN: 'My Sharing Point',
+                        bm: '"Pada Persona Teras (Underlying) dan Harian (Everyday), Merah dan Biru saya sangat tinggi. Tetapi apabila berada di bawah tekanan (Overextended), saya perasan Cautious → Change Resistant (84%), Evidence-Based → Lost in the Details (81%), dan Purposeful → Goal Fixated (73%)."',
+                        en: '"In both my Underlying and Everyday personas, my Red and Blue are very high. However, under pressure (Overextended), I shift towards Change Resistant (84%), Lost in the Details (81%), and Goal Fixated (73%)."'
+                    },
+                    {
+                        labelBM: 'Soalan 1: Tanda Awal Overextended',
+                        labelEN: 'Question 1: Early Warning Signs',
+                        bm: '"Di bawah tekanan, saya cenderung berlindung di sebalik fakta dan statistik (lost in the details). Apakah tanda awal yang patut saya perhatikan supaya saya sedar saya sedang memasuki zon Overextended?"',
+                        en: '"Under pressure, I tend to take refuge in facts and statistics. What early warning signs should I look out for to catch myself entering this Overextended zone?"'
+                    },
+                    {
+                        labelBM: 'Soalan 2: Melepaskan Kawalan',
+                        labelEN: 'Question 2: Letting Go of Control',
+                        bm: '"Boleh Simon kongsikan tip praktikal untuk saya melepaskan sedikit kawalan (let go of control) apabila berhadapan dengan perubahan mengejut?"',
+                        en: '"Could you share some practical tips on how I can let go of control slightly when faced with sudden changes?"'
+                    }
+                ],
+                tipBM: 'Tip: Ini ialah bahagian paling kritikal untuk kesedaran diri apabila berdepan tekanan kerja.',
+                tipEN: 'Tip: This is the most critical section for self-awareness under workplace stress.'
+            },
+            {
+                id: 'p5',
+                time: 'Minit 42 – 52',
+                duration: '10 min',
+                color: 'bg-emerald-600',
+                titleBM: 'Komunikasi & Pasukan Berprestasi Tinggi',
+                titleEN: 'Communication & High Performing Teams',
+                focusBM: 'Rujukan Muka Surat Asal: 26 – 29',
+                focusEN: 'Report Reference: Pages 26 – 29',
+                items: [
+                    {
+                        labelBM: 'Poin Perkongsian Saya',
+                        labelEN: 'My Sharing Point',
+                        bm: '"Laporan menyatakan saya tidak suka didesak menjawab secara spontan (put on the spot), dan dalam pasukan, ada risiko rakan sekerja memberi saya beban kerja berlebihan kerana saya terlalu boleh dipercayai (reliable)."',
+                        en: '"The report mentions that I dislike being put on the spot, and within a team, there is a risk of colleagues overloading me because I am so reliable."'
+                    },
+                    {
+                        labelBM: 'Soalan 1: Menetapkan Sempadan dengan Sopan',
+                        labelEN: 'Question 1: Setting Polite Boundaries',
+                        bm: '"Bagaimana cara terbaik untuk saya berkata \'tidak\' atau menetapkan sempadan dengan sopan tanpa menjejaskan nilai kolaboratif saya (96%)?"',
+                        en: '"What is the best way for me to politely say \'no\' or set boundaries without compromising my Collaborative value (96%)?"'
+                    },
+                    {
+                        labelBM: 'Soalan 2: Bekerjasama dengan High Yellow',
+                        labelEN: 'Question 2: Collaborating with High Yellow',
+                        bm: '"Apabila bekerja dengan rakan pasukan yang sangat impulsif atau kreatif (High Yellow), bagaimana saya boleh bekerjasama dengan mereka dengan lebih harmoni?"',
+                        en: '"When working with impulsive or highly creative teammates (High Yellow), how can I bridge the gap and collaborate more harmoniously?"'
+                    }
+                ],
+                tipBM: 'Tip: Kaitkan dengan situasi sebenar di tempat kerja anda supaya jawapan Simon lebih spesifik.',
+                tipEN: 'Tip: Relate this to a real workplace example so Simon’s advice is tailored.'
+            },
+            {
+                id: 'p6',
+                time: 'Minit 52 – 60',
+                duration: '8 min',
+                color: 'bg-amber-500',
+                titleBM: 'Rumusan, Pelan Tindakan & Penutup',
+                titleEN: 'Wrap-up, Action Plan & Closing',
+                focusBM: 'Menetapkan 1–2 tindakan utama selepas sesi dan mengucapkan terima kasih.',
+                focusEN: 'Setting 1–2 key actions for the next 30 days and closing warmly.',
+                items: [
+                    {
+                        labelBM: 'Soalan Penutup (Pelan 30 Hari)',
+                        labelEN: 'Closing Question (30-Day Plan)',
+                        bm: '"Untuk mengakhiri sesi kita hari ini, jika Simon boleh mencadangkan satu atau dua tindakan praktikal yang patut saya fokuskan dalam 30 hari akan datang berdasarkan laporan ini, apakah cadangan Simon?"',
+                        en: '"To wrap up our session today, if you could recommend one or two practical actions for me to focus on over the next 30 days based on this report, what would they be?"'
+                    },
+                    {
+                        labelBM: 'Ucapan Terima Kasih & Salam Penutup',
+                        labelEN: 'Thank You & Farewell',
+                        bm: '"Terima kasih banyak Simon atas masa, pandangan yang sangat bernilai, dan bimbingan hari ini. Ia benar-benar membuka mata saya tentang kekuatan dan titik buta diri sendiri. Jaga kesihatan di musim sejuk di UK sana, dan saya berharap kita dapat berhubung lagi untuk sesi susulan nanti. Selamat berehat / selamat meneruskan hari Simon!"',
+                        en: '"Thank you so much, Simon, for your time, invaluable insights, and guidance today. It has truly been an eye-opener regarding my strengths and blind spots. Please stay warm and healthy during the UK winter, and I look forward to catching up again for a follow-up session. Have a wonderful rest of your day!"'
+                    }
+                ],
+                tipBM: 'Tip: Semak semula ruangan Nota Sesi dan salin sebelum menutup tetingkap.',
+                tipEN: 'Tip: Review your Live Notes and copy them before closing the session.'
+            }
+        ];
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let currentPhase = 0;
+        let currentMode = 'bilingual';
+        let checkedItems = {};
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isRunning = false;
+
+        // ==========================================
+        // TIMER LOGIC
+        // ==========================================
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btn-timer-toggle');
+            const label = document.getElementById('timer-label');
+            if (isRunning) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                btn.className = "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition";
+                label.innerText = 'Sambung';
+            } else {
+                timerInterval = setInterval(() => {
+                    timerSeconds++;
+                    document.getElementById('timer-display').innerText = formatTime(timerSeconds);
+                }, 1000);
+                isRunning = true;
+                btn.className = "px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold flex items-center gap-1 transition";
+                label.innerText = 'Jeda';
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            timerSeconds = 0;
+            document.getElementById('timer-display').innerText = '00:00';
+            document.getElementById('btn-timer-toggle').className = "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition";
+            document.getElementById('timer-label').innerText = 'Mula';
+        }
+
+        // ==========================================
+        // RENDER LOGIC
+        // ==========================================
+        function setMode(mode) {
+            currentMode = mode;
+            ['bilingual', 'bm', 'en'].forEach(m => {
+                const el = document.getElementById(`mode-${m}`);
+                el.className = m === mode
+                    ? "px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition"
+                    : "px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-500 hover:text-slate-900 transition";
+            });
+            renderPhase();
+        }
+
+        function selectPhase(index) {
+            currentPhase = index;
+            renderNav();
+            renderPhase();
+        }
+
+        function prevPhase() {
+            if (currentPhase > 0) selectPhase(currentPhase - 1);
+        }
+
+        function nextPhase() {
+            if (currentPhase < phases.length - 1) selectPhase(currentPhase + 1);
+        }
+
+        function toggleCheck(key) {
+            checkedItems[key] = !checkedItems[key];
+            renderPhase();
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('phase-nav');
+            nav.innerHTML = phases.map((p, idx) => {
+                const active = idx === currentPhase;
+                return `
+                    <button onclick="selectPhase(${idx})" class="w-full text-left p-2.5 rounded-xl flex items-center justify-between transition ${active ? 'bg-slate-900 text-white shadow-sm' : 'hover:bg-slate-100 text-slate-700'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full ${p.color} shrink-0"></span>
+                            <div class="truncate">
+                                <div class="text-xs font-bold truncate">${idx + 1}. ${currentMode === 'en' ? p.titleEN : p.titleBM}</div>
+                                <div class="text-[10px] ${active ? 'text-slate-300' : 'text-slate-400'}">${p.time}</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'} shrink-0">${p.duration}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderPhase() {
+            const p = phases[currentPhase];
+            document.getElementById('phase-counter').innerText = `Bahagian ${currentPhase + 1} / ${phases.length}`;
+
+            const container = document.getElementById('script-container');
+            container.classList.remove('fade-in');
+            void container.offsetWidth;
+            container.classList.add('fade-in');
+
+            const itemsHTML = p.items.map((item, idx) => {
+                const key = `${p.id}-${idx}`;
+                const checked = !!checkedItems[key];
+                const contentBlock = currentMode === 'bilingual'
+                    ? `
+                        <div class="grid md:grid-cols-2 gap-4 mt-2">
+                            <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5">
+                                <span class="text-[10px] font-bold uppercase text-indigo-700 tracking-wide">Bahasa Melayu</span>
+                                <p class="text-sm text-slate-800 leading-relaxed mt-1">${item.bm}</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
+                                <span class="text-[10px] font-bold uppercase text-slate-500 tracking-wide">English</span>
+                                <p class="text-sm text-slate-700 leading-relaxed mt-1 italic">${item.en}</p>
+                            </div>
+                        </div>
+                    `
+                    : currentMode === 'bm'
+                        ? `<div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-4 mt-2"><p class="text-sm sm:text-base text-slate-800 leading-relaxed">${item.bm}</p></div>`
+                        : `<div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 mt-2"><p class="text-sm sm:text-base text-slate-700 leading-relaxed italic">${item.en}</p></div>`;
+
+                return `
+                    <div class="p-4 rounded-2xl border transition ${checked ? 'bg-emerald-50/40 border-emerald-200 opacity-75' : 'bg-white border-slate-200'}">
+                        <div class="flex items-start justify-between gap-3">
+                            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${key}')" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                                <span class="font-bold text-xs sm:text-sm ${checked ? 'line-through text-emerald-800' : 'text-slate-900'}">
+                                    ${currentMode === 'en' ? item.labelEN : item.labelBM}
+                                </span>
+                            </label>
+                            ${checked ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Selesai</span>' : ''}
+                        </div>
+                        ${contentBlock}
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-5">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold mb-1.5">
+                            <span class="w-2 h-2 rounded-full ${p.color}"></span>
+                            ${p.time} (${p.duration})
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${currentMode === 'en' ? p.titleEN : p.titleBM}</h2>
+                        <p class="text-xs text-slate-500 mt-1">${currentMode === 'en' ? p.focusEN : p.focusBM}</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    ${itemsHTML}
+                </div>
+
+                <div class="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <span>${currentMode === 'en' ? p.tipEN : p.tipBM}</span>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function copyNotes() {
+            const textarea = document.getElementById('live-notes');
+            textarea.select();
+            document.execCommand('copy');
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2500);
+        }
+
+        window.onload = function() {
+            renderNav();
+            renderPhase();
+        };
+    </script>
+</body>
+</html>
